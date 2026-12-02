@@ -1,0 +1,123 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Solicitud de material</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'alumnos/css/alumnos.css' %}"
+    >
+</head>
+
+<body>
+
+    <main class="pagina">
+
+        <section class="tarjeta">
+
+            <div class="encabezado">
+
+                <div class="icono">
+                    ✓
+                </div>
+
+                <p class="saludo">
+                    Bienvenido
+                </p>
+
+                <h1>
+                    {{ alumno.nombre }}
+                    {{ alumno.apellido_paterno }}
+                </h1>
+
+                <p>
+                    Matrícula {{ alumno.matricula }}
+                </p>
+
+            </div>
+
+
+            <div class="datos-alumno">
+
+                <div>
+                    <span>Especialidad</span>
+                    <strong>
+                        {{ alumno.get_especialidad_display }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Grupo</span>
+                    <strong>
+                        {{ alumno.grupo }}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <div class="estado-correcto">
+
+                <span class="estado-icono">
+                    ✓
+                </span>
+
+                <div>
+                    <strong>
+                        Alumno identificado
+                    </strong>
+
+                    <p>
+                        Ya puedes continuar con tu solicitud.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <a
+                href="{% url 'materiales:secciones' %}"
+                class="tarjeta-accion"
+            >
+                <div class="tarjeta-accion-icono">
+                    🧰
+                </div>
+
+                <div class="tarjeta-accion-texto">
+                    <strong>Comenzar mi solicitud</strong>
+                    <span>
+                        Consulta y selecciona las herramientas
+                        que necesitas
+                    </span>
+                </div>
+
+                <div class="tarjeta-accion-flecha">
+                    →
+                </div>
+            </a>
+
+
+            <a
+                href="{% url 'alumnos:salir' %}"
+                class="boton-secundario"
+            >
+                No soy este alumno
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

@@ -1,0 +1,237 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+body {
+    font-family:
+        Inter,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    background: #f4f6f8;
+
+    color: #1f2937;
+
+    min-height: 100vh;
+}
+
+
+.contenedor {
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+}
+
+
+.tarjeta {
+    width: 100%;
+    max-width: 680px;
+
+    background: white;
+
+    border-radius: 20px;
+
+    padding: 50px;
+
+    box-shadow:
+        0 12px 35px
+        rgba(0, 0, 0, 0.08);
+}
+
+
+.encabezado {
+    text-align: center;
+
+    margin-bottom: 45px;
+}
+
+
+.icono-almacen {
+    width: 70px;
+    height: 70px;
+
+    margin: 0 auto 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #0f766e;
+    color: white;
+
+    border-radius: 18px;
+
+    font-size: 34px;
+}
+
+
+.encabezado h1 {
+    font-size: 32px;
+
+    margin-bottom: 10px;
+
+    color: #111827;
+}
+
+
+.encabezado p {
+    font-size: 17px;
+
+    color: #6b7280;
+}
+
+
+.opciones {
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+}
+
+
+.boton {
+    min-height: 105px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 22px;
+
+    border: 2px solid #e5e7eb;
+
+    border-radius: 16px;
+
+    text-decoration: none;
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        border-color 0.15s ease;
+
+    color: #111827;
+
+    background: white;
+}
+
+
+.boton:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 25px
+        rgba(0, 0, 0, 0.08);
+
+    border-color: #0f766e;
+}
+
+
+.icono {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-right: 20px;
+
+    border-radius: 14px;
+
+    background: #f0fdfa;
+
+    font-size: 29px;
+}
+
+
+.texto-boton {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+
+.texto-boton strong {
+    font-size: 20px;
+}
+
+
+.texto-boton small {
+    font-size: 15px;
+
+    color: #6b7280;
+}
+
+
+.flecha {
+    font-size: 28px;
+
+    color: #0f766e;
+}
+
+
+.boton-administracion .icono {
+    background: #f3f4f6;
+}
+
+
+footer {
+    margin-top: 40px;
+
+    text-align: center;
+
+    color: #9ca3af;
+
+    font-size: 13px;
+}
+
+
+@media (max-width: 600px) {
+
+    .contenedor {
+        padding: 15px;
+    }
+
+
+    .tarjeta {
+        padding: 30px 20px;
+    }
+
+
+    .encabezado h1 {
+        font-size: 26px;
+    }
+
+
+    .boton {
+        min-height: 95px;
+
+        padding: 18px;
+    }
+
+
+    .icono {
+        width: 50px;
+        height: 50px;
+
+        font-size: 24px;
+
+        margin-right: 15px;
+    }
+
+
+    .texto-boton strong {
+        font-size: 18px;
+    }
+
+}

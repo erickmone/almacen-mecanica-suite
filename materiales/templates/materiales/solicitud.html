@@ -1,0 +1,665 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Mi solicitud | Almacén de Mecánica
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'materiales/css/materiales.css' %}?v=6"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'materiales/css/solicitud.css' %}?v=6"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         BARRA SUPERIOR
+         ===================================================== -->
+
+    <header class="barra-superior">
+
+        <div class="identidad">
+
+            <span class="marca">
+                Almacén de Mecánica
+            </span>
+
+            <span class="subtitulo">
+                Vale Electrónico
+            </span>
+
+        </div>
+
+
+        <div class="usuario">
+
+            <span>
+                Alumno
+            </span>
+
+            <strong>
+                {{ alumno.nombre }}
+                {{ alumno.apellido_paterno }}
+            </strong>
+
+        </div>
+
+
+        <div class="solicitud">
+
+            <span>
+                Mi solicitud
+            </span>
+
+            <strong>
+                {{ cantidad_carrito }} unidades
+            </strong>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         CONTENIDO
+         ===================================================== -->
+
+    <main class="resumen-pagina">
+
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <section class="resumen-cabecera">
+
+            <a
+                href="{% url 'materiales:secciones' %}"
+                class="resumen-volver"
+            >
+                ← Continuar seleccionando materiales
+            </a>
+
+
+            <span class="resumen-etiqueta">
+                RESUMEN DE SOLICITUD
+            </span>
+
+
+            <h1>
+                Mi solicitud
+            </h1>
+
+
+            <p>
+                Revisa los materiales seleccionados,
+                modifica las cantidades si es necesario
+                y completa los datos de la práctica
+                antes de generar el vale electrónico.
+            </p>
+
+
+            <div class="resumen-estadisticas">
+
+                <div class="estadistica">
+
+                    <strong>
+                        {{ numero_materiales }}
+                    </strong>
+
+                    <span>
+                        tipos de material
+                    </span>
+
+                </div>
+
+
+                <div class="estadistica">
+
+                    <strong>
+                        {{ cantidad_carrito }}
+                    </strong>
+
+                    <span>
+                        unidades solicitadas
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             MENSAJES
+             ================================================= -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div
+                    class="
+                        mensaje-sistema
+                        {% if message.tags %}
+                            mensaje-{{ message.tags }}
+                        {% endif %}
+                    "
+                >
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+
+        <!-- =================================================
+             SOLICITUD CON MATERIALES
+             ================================================= -->
+
+        {% if materiales %}
+
+
+            <form method="post">
+
+                {% csrf_token %}
+
+
+                <!-- =========================================
+                     MATERIALES
+                     ========================================= -->
+
+                <section class="resumen-lista">
+
+
+                    {% for material in materiales %}
+
+
+                        <article
+                            class="resumen-item"
+                            style="
+                                --color-seccion:
+                                {{ material.seccion.color_fondo }};
+                            "
+                        >
+
+
+                            <div class="resumen-item-barra"></div>
+
+
+                            <!-- INFORMACIÓN -->
+
+                            <div class="resumen-item-info">
+
+
+                                <span class="resumen-item-seccion">
+                                    {{ material.seccion.nombre }}
+                                </span>
+
+
+                                <div class="resumen-item-cabecera">
+
+                                    <h2>
+                                        {{ material.nombre }}
+                                    </h2>
+
+
+                                    {% if material.tipo == "KIT" %}
+
+                                        <span class="resumen-kit-badge">
+                                            KIT COMPLETO
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+
+
+                                <!-- CONTENIDO DEL KIT -->
+
+                                {% if material.tipo == "KIT" %}
+
+                                    <div class="resumen-kit">
+
+                                        <span class="resumen-kit-titulo">
+                                            Contenido del kit
+                                        </span>
+
+
+                                        <div class="resumen-kit-componentes">
+
+                                            {% for componente in material.componentes.all %}
+
+                                                <span class="resumen-kit-componente">
+
+                                                    {{ componente.nombre }}
+
+                                                    {% if componente.cantidad > 1 %}
+
+                                                        <strong>
+                                                            ×{{ componente.cantidad }}
+                                                        </strong>
+
+                                                    {% endif %}
+
+                                                </span>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                            </div>
+
+
+
+                            <!-- CONTROLES -->
+
+                            <div class="resumen-item-controles">
+
+
+                                {% if material.tipo == "KIT" %}
+
+
+                                    <div>
+
+                                        <span class="control-label">
+                                            Cantidad
+                                        </span>
+
+                                        <div class="cantidad-kit">
+                                            1
+                                        </div>
+
+                                    </div>
+
+
+                                {% else %}
+
+
+                                    <div>
+
+                                        <span class="control-label">
+                                            Cantidad
+                                        </span>
+
+
+                                        <div class="resumen-cantidad">
+
+                                            <button
+                                                type="button"
+                                                class="menos"
+                                            >
+                                                −
+                                            </button>
+
+
+                                            <input
+                                                type="number"
+                                                name="cantidad_{{ material.id }}"
+                                                value="{{ material.cantidad_solicitada }}"
+                                                min="1"
+                                            >
+
+
+                                            <button
+                                                type="button"
+                                                class="mas"
+                                            >
+                                                +
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+
+                                {% endif %}
+
+
+
+                                <label class="resumen-quitar">
+
+                                    <input
+                                        type="checkbox"
+                                        name="eliminar_{{ material.id }}"
+                                    >
+
+                                    Quitar de la solicitud
+
+                                </label>
+
+
+                            </div>
+
+
+                        </article>
+
+
+                    {% endfor %}
+
+
+                </section>
+
+
+
+                <!-- =========================================
+                     DATOS DE LA PRÁCTICA
+                     ========================================= -->
+
+                <section class="datos-practica">
+
+
+                    <div class="datos-practica-encabezado">
+
+                        <span class="datos-practica-etiqueta">
+                            DATOS DE LA PRÁCTICA
+                        </span>
+
+                        <h2>
+                            Información del vale
+                        </h2>
+
+                        <p>
+                            Indica la materia y el profesor
+                            responsable. Esta información
+                            quedará registrada en el vale.
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="datos-practica-grid">
+
+
+                        <!-- MATERIA -->
+
+                        <div class="campo-practica">
+
+                            <label for="materia">
+                                Materia
+                            </label>
+
+                            <input
+                                type="text"
+                                id="materia"
+                                name="materia"
+                                value="{{ materia_actual }}"
+                                placeholder="Ej. Procesos de Manufactura"
+                                maxlength="150"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <!-- PROFESOR -->
+
+                        <div class="campo-practica">
+
+                            <label for="profesor_responsable">
+                                Profesor responsable
+                            </label>
+
+
+                            <select
+                                id="profesor_responsable"
+                                name="profesor_responsable"
+                                required
+                            >
+
+                                <option value="">
+                                    Selecciona un profesor
+                                </option>
+
+
+                                <option
+                                    value="MANUEL_CASTILLO"
+                                    {% if profesor_actual == "MANUEL_CASTILLO" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Ing. Manuel Castillo
+                                </option>
+
+
+                                <option
+                                    value="MARCELINO_RODRIGUEZ"
+                                    {% if profesor_actual == "MARCELINO_RODRIGUEZ" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Marcelino Rodríguez
+                                </option>
+
+
+                                <option
+                                    value="ERICK_MORENO"
+                                    {% if profesor_actual == "ERICK_MORENO" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Erick Moreno
+                                </option>
+
+
+                                <option
+                                    value="RODOLFO"
+                                    {% if profesor_actual == "RODOLFO" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Rodolfo
+                                </option>
+
+
+                                <option
+                                    value="CRISTY"
+                                    {% if profesor_actual == "CRISTY" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Cristy
+                                </option>
+
+
+                                <option
+                                    value="MAR"
+                                    {% if profesor_actual == "MAR" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Mar
+                                </option>
+
+
+                                <option
+                                    value="MANUEL_LEYVA"
+                                    {% if profesor_actual == "MANUEL_LEYVA" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Manuel Leyva
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                    </div>
+
+
+                </section>
+
+
+
+                <!-- =========================================
+                     ACCIONES
+                     ========================================= -->
+
+                <div class="resumen-acciones">
+
+
+                    <a
+                        href="{% url 'materiales:secciones' %}"
+                        class="accion-secundaria"
+                    >
+                        + Agregar más materiales
+                    </a>
+
+
+                    <button
+                        type="submit"
+                        class="accion-guardar"
+                        formnovalidate
+                    >
+                        Guardar cambios
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        formaction="{% url 'vales:generar' %}"
+                        formmethod="post"
+                        class="accion-generar"
+                    >
+                        Continuar y generar vale →
+                    </button>
+
+
+                </div>
+
+
+            </form>
+
+
+
+        <!-- =================================================
+             SOLICITUD VACÍA
+             ================================================= -->
+
+        {% else %}
+
+
+            <section class="resumen-vacio">
+
+                <div class="resumen-vacio-icono">
+                    🧰
+                </div>
+
+                <h2>
+                    Tu solicitud está vacía
+                </h2>
+
+                <p>
+                    Selecciona las herramientas que
+                    necesitas para comenzar.
+                </p>
+
+                <a
+                    href="{% url 'materiales:secciones' %}"
+                    class="accion-generar boton-vacio"
+                >
+                    Seleccionar materiales
+                </a>
+
+            </section>
+
+
+        {% endif %}
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         BOTONES + / -
+         ===================================================== -->
+
+    <script>
+
+        document
+            .querySelectorAll(".resumen-cantidad")
+            .forEach(function (selector) {
+
+                const input =
+                    selector.querySelector(
+                        'input[type="number"]'
+                    );
+
+                const menos =
+                    selector.querySelector(".menos");
+
+                const mas =
+                    selector.querySelector(".mas");
+
+
+                menos.addEventListener(
+                    "click",
+                    function () {
+
+                        const valor =
+                            parseInt(input.value) || 1;
+
+                        if (valor > 1) {
+                            input.value = valor - 1;
+                        }
+
+                    }
+                );
+
+
+                mas.addEventListener(
+                    "click",
+                    function () {
+
+                        const valor =
+                            parseInt(input.value) || 1;
+
+                        input.value = valor + 1;
+
+                    }
+                );
+
+            });
+
+    </script>
+
+
+</body>
+
+</html>

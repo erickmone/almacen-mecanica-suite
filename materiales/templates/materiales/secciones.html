@@ -1,0 +1,118 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Selección de material</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'materiales/css/materiales.css' %}"
+    >
+</head>
+
+<body>
+
+    <header class="barra-superior">
+
+        <div class="identidad">
+            <span class="marca">
+                Almacén de Mecánica
+            </span>
+
+            <span class="subtitulo">
+                Vale Electrónico
+            </span>
+        </div>
+
+        <div class="usuario">
+            <span>Solicitud de</span>
+            <strong>
+                {{ alumno.nombre }} {{ alumno.apellido_paterno }}
+            </strong>
+        </div>
+
+<a
+    href="{% url 'materiales:solicitud' %}"
+    class="solicitud enlace-solicitud"
+>
+    <span>
+        Mi solicitud
+    </span>
+
+    <strong>
+        {{ cantidad_carrito }} unidades
+    </strong>
+</a>
+
+    </header>
+
+
+    <main class="contenedor">
+
+        <section class="encabezado">
+
+            <span class="paso">PASO 1</span>
+
+            <h1>Selecciona una sección</h1>
+
+            <p>
+                Elige el área donde se encuentran las herramientas
+                que necesitas para tu práctica.
+            </p>
+
+            <div class="aviso">
+                Puedes combinar materiales de distintas secciones
+                dentro de una misma solicitud.
+            </div>
+
+        </section>
+
+
+        <section class="secciones">
+
+            {% for seccion in secciones %}
+
+                <a
+                    href="{% url 'materiales:detalle_seccion' seccion.slug %}"
+                    class="tarjeta-seccion"
+                    style="--color-seccion: {{ seccion.color_fondo }};"
+                >
+                    <div class="contenido-seccion">
+
+                        <div class="numero">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </div>
+
+                        <div class="informacion">
+                            <h2>{{ seccion.nombre }}</h2>
+                            <p>{{ seccion.descripcion }}</p>
+                        </div>
+
+                        <div class="flecha">→</div>
+                    </div>
+                </a>
+
+            {% empty %}
+
+                <div class="sin-materiales">
+                    <h2>No existen secciones disponibles.</h2>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

@@ -1,0 +1,238 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ seccion.nombre }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'materiales/css/materiales.css' %}"
+    >
+</head>
+
+<body>
+
+    <header class="barra-superior">
+
+        <div class="identidad">
+            <span class="marca">Almacén de Mecánica</span>
+            <span class="subtitulo">Vale Electrónico</span>
+        </div>
+
+<a
+    href="{% url 'materiales:solicitud' %}"
+    class="solicitud enlace-solicitud"
+>
+    <span>
+        Mi solicitud
+    </span>
+
+    <strong>
+        {{ cantidad_carrito }} unidades
+    </strong>
+</a>
+
+    </header>
+
+
+    <main class="contenedor">
+        {% if messages %}
+
+    {% for message in messages %}
+
+        <div class="mensaje-exito">
+            ✓ {{ message }}
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+        <a
+            href="{% url 'materiales:secciones' %}"
+            class="regresar"
+        >
+            ← Todas las secciones
+        </a>
+
+
+        <section
+            class="cabecera-seccion"
+            style="--color-seccion: {{ seccion.color_fondo }};"
+        >
+            <span>Sección</span>
+            <h1>{{ seccion.nombre }}</h1>
+            <p>
+                Selecciona los materiales que necesitas.
+            </p>
+        </section>
+
+
+        <form method="post">
+            {% csrf_token %}
+
+            <section class="lista-materiales">
+
+                {% for material in materiales %}
+
+                    {% if material.tipo == "KIT" %}
+
+                        <article class="kit-card">
+
+                            <div class="material-header">
+
+<input
+    type="checkbox"
+    name="material_{{ material.id }}"
+    id="material_{{ material.id }}"
+    class="checkbox-material"
+
+    {% if material.en_carrito %}
+        checked
+    {% endif %}
+>
+
+                                <div class="material-titulo">
+                                    <label for="material_{{ material.id }}">
+                                        {{ material.nombre }}
+                                    </label>
+                                    <div class="material-subtitulo">
+                                        Solicita el kit completo
+                                    </div>
+                                    <div class="badge-kit">
+                                        Kit completo
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="kit-contenido">
+                                <h3>Este kit incluye:</h3>
+
+                                <div class="grid-componentes">
+                                    {% for componente in material.componentes.all %}
+                                        <div class="componente">
+                                            <span>{{ componente.nombre }}</span>
+
+                                            {% if componente.cantidad > 1 %}
+                                                <strong>× {{ componente.cantidad }}</strong>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                        </article>
+
+                    {% else %}
+
+                        <article class="material-card">
+
+                            <div class="material-header">
+
+<input
+    type="checkbox"
+    name="material_{{ material.id }}"
+    id="material_{{ material.id }}"
+    class="checkbox-material"
+
+    {% if material.en_carrito %}
+        checked
+    {% endif %}
+>
+
+                                <div class="material-titulo">
+                                    <label for="material_{{ material.id }}">
+                                        {{ material.nombre }}
+                                    </label>
+                                    <div class="material-subtitulo">
+                                        Material individual
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            {% if material.permite_cantidad %}
+                                <div class="cantidad-control">
+                                    <span>Cantidad</span>
+
+                                    <div class="selector-cantidad">
+                                        <button type="button" class="menos">−</button>
+
+<input
+    type="number"
+    name="cantidad_{{ material.id }}"
+    value="{{ material.cantidad_carrito }}"
+    min="1"
+>
+
+                                        <button type="button" class="mas">+</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                        </article>
+
+                    {% endif %}
+
+                {% empty %}
+                    <div class="sin-materiales">
+                        <h2>No hay materiales registrados.</h2>
+                    </div>
+                {% endfor %}
+
+            </section>
+
+
+            <div class="acciones-materiales">
+                <a
+                    href="{% url 'materiales:secciones' %}"
+                    class="boton-otra-seccion"
+                >
+                    ← Elegir otra sección
+                </a>
+
+<button
+    type="submit"
+    class="boton-agregar"
+>
+    ✓ Guardar selección
+</button>
+            </div>
+
+        </form>
+
+    </main>
+
+
+    <script>
+        document.querySelectorAll(".selector-cantidad").forEach(function (selector) {
+            const input = selector.querySelector("input");
+            const menos = selector.querySelector(".menos");
+            const mas = selector.querySelector(".mas");
+
+            menos.addEventListener("click", function () {
+                const valor = parseInt(input.value) || 1;
+                if (valor > 1) {
+                    input.value = valor - 1;
+                }
+            });
+
+            mas.addEventListener("click", function () {
+                const valor = parseInt(input.value) || 1;
+                input.value = valor + 1;
+            });
+        });
+    </script>
+
+</body>
+
+</html>

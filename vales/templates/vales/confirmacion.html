@@ -1,0 +1,228 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ vale.folio }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'vales/css/vales.css' %}?v=1"
+    >
+
+</head>
+
+
+<body>
+
+    <main class="pagina-confirmacion">
+
+        <section class="confirmacion">
+
+            <div class="check">
+                ✓
+            </div>
+
+            <span class="etiqueta">
+                SOLICITUD ENVIADA
+            </span>
+
+            <h1>
+                Tu vale fue generado
+            </h1>
+
+            <p class="descripcion">
+                La solicitud quedó registrada y está
+                pendiente de revisión por el personal
+                del almacén.
+            </p>
+
+
+            <div class="folio">
+
+                <span>
+                    Folio
+                </span>
+
+                <strong>
+                    {{ vale.folio }}
+                </strong>
+
+            </div>
+
+
+           <div class="datos">
+
+    <div>
+
+        <span>
+            Alumno
+        </span>
+
+        <strong>
+            {{ vale.alumno.nombre }}
+            {{ vale.alumno.apellido_paterno }}
+        </strong>
+
+    </div>
+
+
+    <div>
+
+        <span>
+            Matrícula
+        </span>
+
+        <strong>
+            {{ vale.alumno.matricula }}
+        </strong>
+
+    </div>
+
+
+    <div>
+
+        <span>
+            Materia
+        </span>
+
+        <strong>
+            {{ vale.materia }}
+        </strong>
+
+    </div>
+
+
+    <div>
+
+        <span>
+            Profesor responsable
+        </span>
+
+        <strong>
+            {{ vale.get_profesor_responsable_display }}
+        </strong>
+
+    </div>
+
+
+    <div>
+
+        <span>
+            Fecha de solicitud
+        </span>
+
+        <strong>
+            {{ vale.fecha_solicitud|date:"d/m/Y · H:i" }} hrs
+        </strong>
+
+    </div>
+
+
+    <div>
+
+        <span>
+            Entrega programada
+        </span>
+
+        <strong>
+            {{ vale.fecha_entrega_programada|date:"d/m/Y" }}
+        </strong>
+
+    </div>
+
+
+    <div>
+
+        <span>
+            Estado
+        </span>
+
+        <strong class="estado">
+            {{ vale.get_estado_display }}
+        </strong>
+
+    </div>
+
+</div>
+
+
+            <div class="materiales">
+
+                <h2>
+                    Material solicitado
+                </h2>
+
+
+                {% for detalle in vale.detalles.all %}
+
+                    <article class="material">
+
+                        <div
+                            class="barra"
+                            style="
+                                background:
+                                {{ detalle.color_seccion }};
+                            "
+                        ></div>
+
+                        <div class="material-info">
+
+                            <span>
+                                {{ detalle.nombre_seccion }}
+                            </span>
+
+                            <strong>
+                                {{ detalle.nombre_material }}
+                            </strong>
+
+                        </div>
+
+                        <div class="cantidad">
+                            × {{ detalle.cantidad_solicitada }}
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="total">
+                {{ total_unidades }}
+                unidades solicitadas
+            </div>
+
+
+            <div class="aviso">
+                Presenta este folio al personal del almacén
+                cuando recojas tu material.
+            </div>
+
+
+            <a
+                href="{% url 'alumnos:salir' %}"
+                class="terminar"
+            >
+                Terminar
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

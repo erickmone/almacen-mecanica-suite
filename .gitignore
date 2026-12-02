@@ -1,0 +1,15 @@
+# Base de datos local (contiene datos reales de alumnos)
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3.bak
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Configuración privada
+.env
+*.log
+staticfiles/

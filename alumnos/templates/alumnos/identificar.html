@@ -1,0 +1,132 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Identificación | Vale Electrónico
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'alumnos/css/alumnos.css' %}"
+    >
+
+</head>
+
+
+<body>
+
+    <main class="pagina">
+
+        <section class="tarjeta">
+
+            <a
+                href="{% url 'portal:inicio' %}"
+                class="volver"
+            >
+                ← Volver
+            </a>
+
+
+            <div class="encabezado">
+
+                <div class="icono">
+                    🎓
+                </div>
+
+                <h1>
+                    Solicitud de material
+                </h1>
+
+                <p>
+                    Identifícate para continuar.
+                </p>
+
+            </div>
+
+
+            <form method="post">
+
+                {% csrf_token %}
+
+
+                <div class="campo">
+
+                    <label for="matricula">
+                        Matrícula
+                    </label>
+
+                    <input
+                        type="text"
+                        id="matricula"
+                        name="matricula"
+                        placeholder="Ingresa tu matrícula"
+                        autocomplete="username"
+                        autofocus
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="password">
+                        Contraseña personal
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Ingresa tu contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+
+                {% if error %}
+
+                    <div class="mensaje-error">
+                        {{ error }}
+                    </div>
+
+                {% endif %}
+
+
+                <button
+                    type="submit"
+                    class="boton-principal"
+                >
+                    Iniciar solicitud
+                </button>
+
+            </form>
+
+
+            <p class="ayuda">
+                Si es tu primera solicitud,
+                ingresa tu matrícula y el sistema
+                te llevará al registro.
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

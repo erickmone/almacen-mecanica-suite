@@ -1,0 +1,92 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Vale Electrónico | Almacén de Mecánica</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'portal/css/inicio.css' %}"
+    >
+</head>
+
+<body>
+
+    <main class="contenedor">
+
+        <section class="tarjeta">
+
+            <header class="encabezado">
+                <div class="icono-almacen">
+                    ⚙
+                </div>
+
+                <h1>Almacén de Mecánica</h1>
+
+                <p>
+                    Vale electrónico de solicitud de material
+                </p>
+            </header>
+
+
+            <div class="opciones">
+
+                <a
+                        href="{% url 'alumnos:identificar' %}"
+                        class="boton boton-alumno"
+                >
+
+                    <span class="icono">
+                        🧑‍🎓
+                    </span>
+
+                    <span class="texto-boton">
+                        <strong>Solicitar material</strong>
+                        <small>Acceso para alumnos</small>
+                    </span>
+
+                    <span class="flecha">
+                        →
+                    </span>
+
+                </a>
+
+
+                <a href="/admin/" class="boton boton-administracion">
+
+                    <span class="icono">
+                        📦
+                    </span>
+
+                    <span class="texto-boton">
+                        <strong>Administración</strong>
+                        <small>Acceso para personal del almacén</small>
+                    </span>
+
+                    <span class="flecha">
+                        →
+                    </span>
+
+                </a>
+
+            </div>
+
+
+            <footer>
+                Sistema de control de préstamos y materiales
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
