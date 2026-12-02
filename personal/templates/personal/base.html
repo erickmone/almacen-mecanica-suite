@@ -1,0 +1,26 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Personal{% endblock %} | Almacén de Mecánica</title>
+    <link rel="stylesheet" href="{% static 'personal/css/personal.css' %}?v=1">
+</head>
+<body>
+    <header class="barra">
+        <a class="marca" href="{% url 'personal:inicio' %}">⚙ Almacén de Mecánica</a>
+        {% if user.is_authenticated %}
+        <div class="sesion">
+            <span>{{ user.get_full_name|default:user.username }}</span>
+            <form method="post" action="{% url 'personal:salir' %}">
+                {% csrf_token %}
+                <button type="submit" class="enlace">Salir</button>
+            </form>
+        </div>
+        {% endif %}
+    </header>
+    <main class="contenido">
+        {% block contenido %}{% endblock %}
+    </main>
+</body>
+</html>

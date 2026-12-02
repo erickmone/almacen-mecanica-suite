@@ -19,6 +19,11 @@ urlpatterns = [
     ),
 
     path(
+        "personal/",
+        include("personal.urls"),
+    ),
+
+    path(
         "",
         include("portal.urls"),
     ),

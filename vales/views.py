@@ -14,6 +14,7 @@ from alumnos.models import Alumno
 from materiales.models import Material
 
 from .models import DetalleVale, Vale
+from .practica import leer_y_validar, limpiar_sesion
 
 
 # ============================================================
@@ -68,90 +69,13 @@ def generar(request):
     # MATERIA Y PROFESOR
     # ========================================================
 
-    materia = request.POST.get(
-        "materia",
-        "",
-    ).strip()
+    practica = leer_y_validar(request)
 
-    profesor_responsable = request.POST.get(
-        "profesor_responsable",
-        "",
-    ).strip()
-
-
-    # Si vienen del formulario, los guardamos
-    # también temporalmente en la sesión.
-
-    if materia:
-
-        request.session[
-            "materia_vale"
-        ] = materia
-
-
-    if profesor_responsable:
-
-        request.session[
-            "profesor_vale"
-        ] = profesor_responsable
-
-
-    # Si por alguna razón no llegaron en el POST,
-    # intentamos recuperarlos de la sesión.
-
-    if not materia:
-
-        materia = request.session.get(
-            "materia_vale",
-            "",
-        )
-
-
-    if not profesor_responsable:
-
-        profesor_responsable = (
-            request.session.get(
-                "profesor_vale",
-                "",
-            )
-        )
-
-
-    # ========================================================
-    # VALIDAR MATERIA
-    # ========================================================
-
-    if not materia:
+    if practica.error:
 
         messages.error(
             request,
-            "Debes indicar la materia.",
-        )
-
-        return redirect(
-            "materiales:solicitud"
-        )
-
-
-    # ========================================================
-    # VALIDAR PROFESOR
-    # ========================================================
-
-    profesores_validos = {
-        valor
-        for valor, etiqueta
-        in Vale.ProfesorResponsable.choices
-    }
-
-
-    if (
-        profesor_responsable
-        not in profesores_validos
-    ):
-
-        messages.error(
-            request,
-            "Selecciona un profesor responsable válido.",
+            practica.error,
         )
 
         return redirect(
@@ -396,10 +320,14 @@ def generar(request):
 
             alumno=alumno,
 
-            materia=materia,
+            materia_catalogo=practica.materia,
+
+            materia=practica.nombre_materia,
+
+            profesor=practica.profesor,
 
             profesor_responsable=(
-                profesor_responsable
+                practica.profesor.nombre
             ),
 
             fecha_entrega_programada=(
@@ -496,16 +424,7 @@ def generar(request):
     ] = {}
 
 
-    request.session.pop(
-        "materia_vale",
-        None,
-    )
-
-
-    request.session.pop(
-        "profesor_vale",
-        None,
-    )
+    limpiar_sesion(request)
 
 
     request.session[

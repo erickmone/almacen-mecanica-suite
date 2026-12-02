@@ -411,6 +411,36 @@
                                 Materia
                             </label>
 
+                            {% if materias %}
+
+                            <select
+                                id="materia"
+                                name="materia_id"
+                                required
+                            >
+                                <option value="">
+                                    Selecciona tu materia
+                                </option>
+
+                                {% regroup materias by periodo.nivel as por_nivel %}
+
+                                {% for grupo in por_nivel %}
+                                <optgroup label="{{ grupo.grouper.nombre }}">
+                                    {% for m in grupo.list %}
+                                    <option
+                                        value="{{ m.id }}"
+                                        data-profesores="{% for p in m.profesores.all %}{{ p.id }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                                        {% if materia_id_actual == m.id|stringformat:"d" %}selected{% endif %}
+                                    >
+                                        {{ m.nombre }}{% if m.carrera %} · {{ m.carrera.nombre }}{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </optgroup>
+                                {% endfor %}
+                            </select>
+
+                            {% else %}
+
                             <input
                                 type="text"
                                 id="materia"
@@ -420,6 +450,8 @@
                                 maxlength="150"
                                 required
                             >
+
+                            {% endif %}
 
                         </div>
 
@@ -436,7 +468,7 @@
 
                             <select
                                 id="profesor_responsable"
-                                name="profesor_responsable"
+                                name="profesor_id"
                                 required
                             >
 
@@ -444,75 +476,14 @@
                                     Selecciona un profesor
                                 </option>
 
-
+                                {% for p in profesores %}
                                 <option
-                                    value="MANUEL_CASTILLO"
-                                    {% if profesor_actual == "MANUEL_CASTILLO" %}
-                                        selected
-                                    {% endif %}
+                                    value="{{ p.id }}"
+                                    {% if profesor_actual == p.id|stringformat:"d" %}selected{% endif %}
                                 >
-                                    Ing. Manuel Castillo
+                                    {{ p.nombre }}
                                 </option>
-
-
-                                <option
-                                    value="MARCELINO_RODRIGUEZ"
-                                    {% if profesor_actual == "MARCELINO_RODRIGUEZ" %}
-                                        selected
-                                    {% endif %}
-                                >
-                                    Marcelino Rodríguez
-                                </option>
-
-
-                                <option
-                                    value="ERICK_MORENO"
-                                    {% if profesor_actual == "ERICK_MORENO" %}
-                                        selected
-                                    {% endif %}
-                                >
-                                    Erick Moreno
-                                </option>
-
-
-                                <option
-                                    value="RODOLFO"
-                                    {% if profesor_actual == "RODOLFO" %}
-                                        selected
-                                    {% endif %}
-                                >
-                                    Rodolfo
-                                </option>
-
-
-                                <option
-                                    value="CRISTY"
-                                    {% if profesor_actual == "CRISTY" %}
-                                        selected
-                                    {% endif %}
-                                >
-                                    Cristy
-                                </option>
-
-
-                                <option
-                                    value="MAR"
-                                    {% if profesor_actual == "MAR" %}
-                                        selected
-                                    {% endif %}
-                                >
-                                    Mar
-                                </option>
-
-
-                                <option
-                                    value="MANUEL_LEYVA"
-                                    {% if profesor_actual == "MANUEL_LEYVA" %}
-                                        selected
-                                    {% endif %}
-                                >
-                                    Manuel Leyva
-                                </option>
+                                {% endfor %}
 
                             </select>
 
@@ -659,6 +630,33 @@
 
     </script>
 
+
+    <script>
+        // Si la materia tiene profesores asignados, solo se muestran esos.
+        (function () {
+            var materia = document.getElementById("materia");
+            var profesor = document.getElementById("profesor_responsable");
+            if (!materia || !profesor || materia.tagName !== "SELECT") return;
+
+            function filtrar() {
+                var opcion = materia.options[materia.selectedIndex];
+                var lista = opcion && opcion.dataset.profesores
+                    ? opcion.dataset.profesores.split(",")
+                    : [];
+                Array.prototype.forEach.call(profesor.options, function (o) {
+                    if (!o.value) return;
+                    var visible = lista.length === 0 || lista.indexOf(o.value) !== -1;
+                    o.hidden = !visible;
+                    o.disabled = !visible;
+                    if (!visible && o.selected) profesor.value = "";
+                });
+                if (lista.length === 1) profesor.value = lista[0];
+            }
+
+            materia.addEventListener("change", filtrar);
+            filtrar();
+        })();
+    </script>
 
 </body>
 

@@ -7,6 +7,12 @@ from django.shortcuts import (
 
 from alumnos.models import Alumno
 
+from vales.practica import (
+    guardar_en_sesion,
+    materias_vigentes,
+    profesores_activos,
+)
+
 from .models import Material, SeccionMaterial
 
 
@@ -258,10 +264,19 @@ def solicitud(request):
         "",
     )
 
+    materia_id_actual = request.session.get(
+        "materia_id_vale",
+        "",
+    )
+
     profesor_actual = request.session.get(
         "profesor_vale",
         "",
     )
+
+    materias = list(materias_vigentes())
+
+    profesores = list(profesores_activos())
 
     # ========================================================
     # RECUPERAR MATERIALES DEL CARRITO
@@ -301,30 +316,10 @@ def solicitud(request):
     if request.method == "POST":
 
         # ----------------------------------------------------
-        # Guardar materia temporalmente
+        # Guardar materia y profesor temporalmente
         # ----------------------------------------------------
 
-        materia_post = request.POST.get(
-            "materia",
-            "",
-        ).strip()
-
-        profesor_post = request.POST.get(
-            "profesor_responsable",
-            "",
-        ).strip()
-
-        if materia_post:
-
-            request.session[
-                "materia_vale"
-            ] = materia_post
-
-        if profesor_post:
-
-            request.session[
-                "profesor_vale"
-            ] = profesor_post
+        guardar_en_sesion(request)
 
         # ----------------------------------------------------
         # Actualizar cantidades o quitar materiales
@@ -452,9 +447,13 @@ def solicitud(request):
                 ),
 
             "profesor_actual":
-                request.session.get(
-                    "profesor_vale",
-                    profesor_actual,
-                ),
+                str(profesor_actual),
+
+            "materia_id_actual":
+                str(materia_id_actual),
+
+            "materias": materias,
+
+            "profesores": profesores,
         },
     )
