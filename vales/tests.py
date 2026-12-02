@@ -23,8 +23,8 @@ class GenerarValeTests(TestCase):
         )
         self.alumno.set_password("secreta")
         self.alumno.save()
-        seccion = SeccionMaterial.objects.create(nombre="Torno", slug="torno")
-        self.material = Material.objects.create(seccion=seccion, nombre="Buril")
+        seccion = SeccionMaterial.objects.get(slug="torno")
+        self.material = Material.objects.create(seccion=seccion, nombre="Buril de prueba")
 
         session = self.client.session
         session["alumno_id"] = self.alumno.id

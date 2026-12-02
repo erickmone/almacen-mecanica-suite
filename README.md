@@ -29,10 +29,23 @@ python manage.py createsuperuser      # tu cuenta de encargado
 python manage.py runserver 0.0.0.0:8000
 ```
 
+En una base de datos nueva, `migrate` carga solo el catálogo inicial de
+secciones, materiales y kits (Torno, Taladro Fresador, Herramienta de Uso
+General, Fresadora y Soldadura). Si alguna vez necesitas restaurarlo:
+
+```bash
+python manage.py cargar_materiales
+```
+
+El comando no duplica nada ni borra materiales que hayas agregado tú.
+
 ## Actualizar una instalación que ya funciona
 
+`db.sqlite3` no viene en el repositorio porque tiene datos de alumnos. Para
+conservar tus alumnos, vales y materiales, usa tu base de datos actual:
+
 1. Haz una copia de `db.sqlite3` (por ejemplo `db_respaldo_2026-12-02.sqlite3`).
-2. Reemplaza el código por la versión nueva (sin tocar `db.sqlite3`).
+2. Pon tu `db.sqlite3` en la carpeta del código nuevo (junto a `manage.py`).
 3. Ejecuta `python manage.py migrate`.
 4. Si aún no tienes cuenta, ejecuta `python manage.py createsuperuser`.
 
