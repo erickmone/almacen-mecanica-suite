@@ -15,7 +15,10 @@ documento [Suite del Taller de Mecánica: diseño](https://claude.ai/artifact/UL
 | --- | --- | --- |
 | Inicio | `/` | Todos |
 | Vale electrónico | `/alumnos/` | Alumnos (matrícula y contraseña) |
+| Mis vales | `/vales/mis-vales/` | Alumnos: estado de sus vales y cancelar uno pendiente |
 | Panel del personal | `/personal/` | Almacenista, encargado, acceso especial, profesores |
+| Almacén: vales | `/almacen/` | Almacenista y encargado: preparar, entregar y recibir |
+| Almacén: inventario | `/almacen/inventario/` | Almacenista y encargado: existencias y movimientos |
 | Administración | `/admin/` | Personal con rol (catálogos, vales, usuarios) |
 
 ## Instalar en una computadora nueva
@@ -57,8 +60,8 @@ Al asignar un grupo, la cuenta queda habilitada para el panel.
 
 | Rol | Puede |
 | --- | --- |
-| Encargado de talleres | Todo: catálogos, usuarios, vales |
-| Almacenista | Ver y atender vales, consultar catálogos y materiales |
+| Encargado de talleres | Todo: catálogos, usuarios, vales, inventario, máquinas |
+| Almacenista | Atender vales, llevar el inventario, cambiar el estado de las máquinas, consultar catálogos |
 | Acceso especial | Consultar catálogos (en la fase 4: incidencias) |
 | Profesor | Consultar periodos y materias |
 
@@ -75,6 +78,46 @@ periodo anterior. Luego quita o agrega las materias que cambien.
 
 Mientras no haya ninguna materia vigente, el alumno escribe la materia a mano
 para no bloquear los vales.
+
+## Atender vales (almacén)
+
+En **Panel → Vales** están los vales en cuatro listas: por preparar, listos
+para entregar, prestados y cerrados. Se busca por folio, matrícula o nombre.
+Los que ya pasaron su día de entrega salen marcados como atrasados.
+
+1. **Preparar**: al juntar el material, «Marcar como preparado».
+2. **Entregar**: revisa cuántas unidades das de cada cosa (puedes dar menos
+   o 0), elige la máquina donde trabajará el alumno y pulsa «Entregar».
+3. **Recibir**: cuando el alumno regresa, anota cuántas unidades vuelven bien,
+   dañadas o perdidas. Se puede recibir por partes; el vale se cierra solo
+   cuando ya no queda nada pendiente.
+
+Un vale pendiente o preparado también se puede cancelar.
+
+## Inventario
+
+Cada material empieza **sin conteo**: se presta normal, pero no se descuenta.
+Para empezar a llevar su existencia, abre el material en **Inventario** y
+registra un «Ajuste por conteo físico» con lo que hay en el anaquel. Desde ese
+momento:
+
+- Entregar un vale descuenta; la devolución en buen estado regresa.
+- Lo dañado o perdido no regresa al almacén.
+- Lo consumible (marca la casilla en el material) se descuenta al entregar y
+  no se espera devolución.
+- «Entrada» suma material nuevo, «Baja» retira material, y el «Ajuste» deja la
+  existencia igual a lo que contaste.
+- Si pones una existencia mínima, el material sale como «existencia baja».
+
+Todo queda en **Movimientos**, con fecha, quién lo hizo y el vale. No se puede
+entregar más de lo que hay en el almacén.
+
+## Máquinas
+
+El encargado da de alta las máquinas en **Administración → Máquinas** (tipo,
+número y la sección de material con la que se usan, para que se sugieran al
+entregar). Solo las máquinas **operativas** se pueden asignar en un vale; si
+una está en mantenimiento o fuera de servicio, cámbiale el estado ahí mismo.
 
 ## Pruebas
 

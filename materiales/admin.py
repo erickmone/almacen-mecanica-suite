@@ -46,6 +46,9 @@ class MaterialAdmin(admin.ModelAdmin):
         "seccion",
         "tipo",
         "permite_cantidad",
+        "existencia",
+        "stock_minimo",
+        "consumible",
         "orden",
         "activo",
     )
@@ -53,7 +56,13 @@ class MaterialAdmin(admin.ModelAdmin):
     list_filter = (
         "seccion",
         "tipo",
+        "consumible",
         "activo",
+    )
+
+    # La existencia solo cambia con movimientos (pantalla de Inventario).
+    readonly_fields = (
+        "existencia",
     )
 
     list_editable = (

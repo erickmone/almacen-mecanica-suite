@@ -18,7 +18,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'vales/css/vales.css' %}?v=1"
+        href="{% static 'vales/css/vales.css' %}?v=2"
     >
 
 </head>
@@ -29,6 +29,8 @@
     <main class="pagina-confirmacion">
 
         <section class="confirmacion">
+
+            {% if recien_generado %}
 
             <div class="check">
                 ✓
@@ -47,6 +49,34 @@
                 pendiente de revisión por el personal
                 del almacén.
             </p>
+
+            {% else %}
+
+            <span class="etiqueta">
+                MI VALE
+            </span>
+
+            <h1>
+                {{ vale.get_estado_display }}
+            </h1>
+
+            <p class="descripcion">
+                {% if vale.estado == "PENDIENTE" %}
+                    El almacén todavía no prepara tu material.
+                {% elif vale.estado == "PREPARADO" %}
+                    Tu material está listo. Pasa al almacén con tu folio.
+                {% elif vale.estado == "ENTREGADO" %}
+                    Tienes material prestado. Devuélvelo al terminar tu práctica.
+                {% elif vale.estado == "DEVOLUCION_PARCIAL" %}
+                    Devolviste una parte. Aún tienes material pendiente.
+                {% elif vale.estado == "DEVUELTO" %}
+                    Vale cerrado. No tienes nada pendiente de este vale.
+                {% else %}
+                    Este vale fue cancelado.
+                {% endif %}
+            </p>
+
+            {% endif %}
 
 
             <div class="folio">
@@ -191,6 +221,15 @@
 
                         <div class="cantidad">
                             × {{ detalle.cantidad_solicitada }}
+                            {% if detalle.cantidad_pendiente %}
+                                <small class="pendiente">
+                                    {{ detalle.cantidad_pendiente }} por devolver
+                                </small>
+                            {% elif detalle.cantidad_danada or detalle.cantidad_perdida %}
+                                <small class="pendiente">
+                                    {{ detalle.get_estado_display }}
+                                </small>
+                            {% endif %}
                         </div>
 
                     </article>
@@ -210,6 +249,34 @@
                 Presenta este folio al personal del almacén
                 cuando recojas tu material.
             </div>
+
+
+            {% if vale.estado == "PENDIENTE" %}
+
+            <form
+                method="post"
+                action="{% url 'vales:cancelar' vale.pk %}"
+                onsubmit="return confirm('¿Cancelar el vale {{ vale.folio }}?');"
+            >
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="secundario"
+                >
+                    Cancelar este vale
+                </button>
+            </form>
+
+            {% endif %}
+
+
+            <a
+                href="{% url 'vales:mis_vales' %}"
+                class="secundario"
+            >
+                Ver mis vales
+            </a>
 
 
             <a

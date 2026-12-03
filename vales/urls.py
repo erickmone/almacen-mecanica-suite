@@ -20,4 +20,16 @@ urlpatterns = [
         name="confirmacion",
     ),
 
+    path(
+        "<int:pk>/cancelar/",
+        views.cancelar,
+        name="cancelar",
+    ),
+
+    path(
+        "mis-vales/",
+        views.mis_vales,
+        name="mis_vales",
+    ),
+
 ]

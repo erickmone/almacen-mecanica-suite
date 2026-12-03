@@ -27,3 +27,7 @@ a.modulo:hover { border-color: #0f766e; }
 .modulo p { font-size: 14px; color: #4b5563; }
 .proximo { opacity: .65; }
 .etiqueta { white-space: nowrap; font-size: 11px; background: #e5e7eb; border-radius: 999px; padding: 2px 8px; vertical-align: middle; font-weight: 600; }
+.mensajes { list-style: none; margin-bottom: 16px; display: grid; gap: 8px; }
+.mensaje { padding: 10px 14px; border-radius: 10px; background: #ecfdf5; color: #065f46; }
+.mensaje.error { background: #fef2f2; color: #b91c1c; }
+.mensaje.warning { background: #fffbeb; color: #92400e; }

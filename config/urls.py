@@ -24,6 +24,11 @@ urlpatterns = [
     ),
 
     path(
+        "almacen/",
+        include("almacen.urls"),
+    ),
+
+    path(
         "",
         include("portal.urls"),
     ),

@@ -1,0 +1,181 @@
+{% extends "almacen/base.html" %}
+{% block titulo %}{{ vale.folio }}{% endblock %}
+{% block navegacion %}{% with seccion_activa="vales" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<p class="nota"><a href="{% url 'almacen:cola' %}">← Volver a la lista</a></p>
+
+<section class="tarjeta">
+    <div class="fila">
+        <div>
+            <h1>{{ vale.folio }}</h1>
+            <span class="estado {{ vale.estado|lower }}">{{ vale.get_estado_display }}</span>
+            {% if vale.atrasado %}<span class="estado atrasado">Atrasado</span>{% endif %}
+        </div>
+        {% if vale.puede_prepararse %}
+        <form method="post" action="{% url 'almacen:preparar' vale.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="boton chico">Marcar como preparado</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <dl class="datos">
+        <div><dt>Alumno</dt><dd>{{ vale.alumno.nombre }} {{ vale.alumno.apellido_paterno }} {{ vale.alumno.apellido_materno }}</dd></div>
+        <div><dt>Matrícula y grupo</dt><dd>{{ vale.alumno.matricula }} · {{ vale.alumno.grupo }}</dd></div>
+        <div><dt>Materia</dt><dd>{{ vale.materia|default:"—" }}{% if vale.materia_catalogo %} <span class="nota-chica">({{ vale.materia_catalogo.periodo }})</span>{% endif %}</dd></div>
+        <div><dt>Profesor responsable</dt><dd>{{ vale.profesor_responsable|default:"—" }}</dd></div>
+        <div><dt>Solicitado</dt><dd>{{ vale.fecha_solicitud|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt>Para el día</dt><dd>{{ vale.fecha_entrega_programada|date:"l d/m/Y"|default:"—" }}</dd></div>
+        {% if vale.fecha_preparado %}<div><dt>Preparado</dt><dd>{{ vale.fecha_preparado|date:"d/m H:i" }}{% if vale.preparado_por %} por {{ vale.preparado_por.get_full_name|default:vale.preparado_por.username }}{% endif %}</dd></div>{% endif %}
+        {% if vale.fecha_entrega %}<div><dt>Entregado</dt><dd>{{ vale.fecha_entrega|date:"d/m H:i" }}{% if vale.entregado_por %} por {{ vale.entregado_por.get_full_name|default:vale.entregado_por.username }}{% endif %}</dd></div>{% endif %}
+        {% if vale.fecha_entrega %}<div><dt>Máquina</dt><dd>{{ vale.maquina|default:"Sin máquina" }}</dd></div>{% endif %}
+        {% if vale.fecha_cierre %}<div><dt>Cerrado</dt><dd>{{ vale.fecha_cierre|date:"d/m H:i" }}{% if vale.recibido_por and vale.estado == "DEVUELTO" %} · recibió {{ vale.recibido_por.get_full_name|default:vale.recibido_por.username }}{% endif %}</dd></div>{% endif %}
+    </dl>
+</section>
+
+{% if vale.puede_entregarse %}
+{# ===================== ENTREGAR ===================== #}
+<section class="tarjeta">
+    <h2>Entregar material</h2>
+    <p class="nota">Si falta algo, entrega menos y anota el motivo. Pon 0 en lo que no se entregue.</p>
+    <form method="post" action="{% url 'almacen:entregar' vale.pk %}">
+        {% csrf_token %}
+        <div class="tabla-envoltura">
+        <table class="tabla">
+            <thead><tr><th>Material</th><th>Pedido</th><th>En almacén</th><th>Entregar</th></tr></thead>
+            <tbody>
+            {% for d in detalles %}
+            <tr>
+                <td>
+                    <span class="punto" style="background: {{ d.color_seccion }}"></span>
+                    <strong>{{ d.nombre_material }}</strong><br>
+                    <span class="nota-chica">{{ d.nombre_seccion }}{% if d.material.ubicacion %} · {{ d.material.ubicacion }}{% endif %}{% if d.material.consumible %} · consumible{% endif %}</span>
+                    {% if d.contenido_kit %}
+                    <ul class="kit">{% for c in d.contenido_kit %}<li>{{ c.cantidad }} × {{ c.nombre }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </td>
+                <td>{{ d.cantidad_solicitada }}</td>
+                <td>{% if d.material.lleva_conteo %}{{ d.material.existencia }}{% else %}<span class="nota-chica">sin conteo</span>{% endif %}</td>
+                <td><input type="number" class="numero" name="entregar_{{ d.pk }}" min="0" max="{{ d.cantidad_solicitada }}" value="{{ d.cantidad_solicitada }}"></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <label for="maquina">Máquina donde trabajará</label>
+        <select name="maquina" id="maquina">
+            <option value="">Sin máquina (solo herramienta)</option>
+            {% if maquinas_sugeridas %}
+            <optgroup label="Para este material">
+                {% for m in maquinas_sugeridas %}<option value="{{ m.pk }}">{{ m }}{% if m.descripcion %} · {{ m.descripcion }}{% endif %}</option>{% endfor %}
+            </optgroup>
+            {% endif %}
+            {% if maquinas_otras %}
+            <optgroup label="Otras máquinas">
+                {% for m in maquinas_otras %}<option value="{{ m.pk }}">{{ m }}{% if m.descripcion %} · {{ m.descripcion }}{% endif %}</option>{% endfor %}
+            </optgroup>
+            {% endif %}
+        </select>
+        {% if not maquinas_sugeridas and not maquinas_otras %}
+        <p class="nota-chica">No hay máquinas operativas registradas. El encargado las da de alta en Administración → Máquinas.</p>
+        {% endif %}
+
+        <label for="obs_entrega">Observaciones (opcional)</label>
+        <input type="text" name="observaciones" id="obs_entrega" maxlength="300">
+
+        <button type="submit" class="boton">Entregar</button>
+    </form>
+</section>
+
+<section class="tarjeta secundaria">
+    <h2>Cancelar vale</h2>
+    <form method="post" action="{% url 'almacen:cancelar' vale.pk %}" class="fila-form">
+        {% csrf_token %}
+        <input type="text" name="motivo" placeholder="Motivo (opcional)" maxlength="200">
+        <button type="submit" class="boton peligro chico">Cancelar vale</button>
+    </form>
+</section>
+{% endif %}
+
+{% if vale.puede_recibirse %}
+{# ===================== RECIBIR ===================== #}
+<section class="tarjeta">
+    <h2>Recibir devolución</h2>
+    <p class="nota">Puedes recibir por partes. El vale se cierra cuando ya no queda nada pendiente. Lo dañado o perdido no regresa al inventario.</p>
+    <form method="post" action="{% url 'almacen:recibir' vale.pk %}">
+        {% csrf_token %}
+        <div class="tabla-envoltura">
+        <table class="tabla">
+            <thead><tr><th>Material</th><th>Entregado</th><th>Pendiente</th><th>Bien</th><th>Dañado</th><th>Perdido</th></tr></thead>
+            <tbody>
+            {% for d in detalles %}
+            {% if d.cantidad_pendiente %}
+            <tr>
+                <td>
+                    <strong>{{ d.nombre_material }}</strong>
+                    {% if d.contenido_kit %}
+                    <ul class="kit">{% for c in d.contenido_kit %}<li>{{ c.cantidad }} × {{ c.nombre }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </td>
+                <td>{{ d.cantidad_entregada }}</td>
+                <td><strong>{{ d.cantidad_pendiente }}</strong></td>
+                <td><input type="number" class="numero" name="buenas_{{ d.pk }}" min="0" max="{{ d.cantidad_pendiente }}" value="{{ d.cantidad_pendiente }}"></td>
+                <td><input type="number" class="numero" name="danadas_{{ d.pk }}" min="0" max="{{ d.cantidad_pendiente }}" value="0"></td>
+                <td><input type="number" class="numero" name="perdidas_{{ d.pk }}" min="0" max="{{ d.cantidad_pendiente }}" value="0"></td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        <label for="obs_recibo">Observaciones (por ejemplo, qué pieza del kit faltó)</label>
+        <input type="text" name="observaciones" id="obs_recibo" maxlength="300">
+        <button type="submit" class="boton">Registrar devolución</button>
+    </form>
+</section>
+{% endif %}
+
+{% if not vale.puede_entregarse %}
+{# ===================== RESUMEN DEL MATERIAL ===================== #}
+<section class="tarjeta">
+    <h2>Material</h2>
+    <div class="tabla-envoltura">
+    <table class="tabla">
+        <thead><tr><th>Material</th><th>Pedido</th><th>Entregado</th><th>Bien</th><th>Dañado</th><th>Perdido</th><th>Estado</th></tr></thead>
+        <tbody>
+        {% for d in detalles %}
+        <tr>
+            <td><strong>{{ d.nombre_material }}</strong><br><span class="nota-chica">{{ d.nombre_seccion }}{% if d.consumible %} · consumible{% endif %}</span></td>
+            <td>{{ d.cantidad_solicitada }}</td>
+            <td>{{ d.cantidad_entregada }}</td>
+            <td>{{ d.cantidad_devuelta }}</td>
+            <td>{{ d.cantidad_danada }}</td>
+            <td>{{ d.cantidad_perdida }}</td>
+            <td>{% if vale.estado == "CANCELADO" %}—{% elif d.cantidad_entregada == 0 %}No entregado{% else %}{{ d.get_estado_display }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</section>
+{% endif %}
+
+{% if vale.observaciones %}
+<section class="tarjeta secundaria">
+    <h2>Observaciones</h2>
+    <p class="observaciones">{{ vale.observaciones|linebreaksbr }}</p>
+</section>
+{% endif %}
+
+{% if movimientos %}
+<section class="tarjeta secundaria">
+    <h2>Movimientos de inventario de este vale</h2>
+    <ul class="lista-simple">
+        {% for m in movimientos %}
+        <li>{{ m.fecha|date:"d/m H:i" }} · {{ m.get_tipo_display }} · {{ m.cantidad }} × {{ m.material.nombre }}{% if m.nota %} ({{ m.nota }}){% endif %}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

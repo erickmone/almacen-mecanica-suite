@@ -1,0 +1,61 @@
+.pestanas-almacen { display: flex; gap: 4px; padding: 0 24px; background: #115e59; overflow-x: auto; }
+.pestanas-almacen a { color: #ccfbf1; text-decoration: none; padding: 10px 14px; font-size: 14px; white-space: nowrap; border-bottom: 3px solid transparent; }
+.pestanas-almacen a.activa, .pestanas-almacen a:hover { color: white; border-bottom-color: #5eead4; }
+
+.contenido > .tarjeta, .dos-columnas .tarjeta { margin-bottom: 16px; padding: 22px; }
+.tarjeta h2 { font-size: 18px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.tarjeta.secundaria { box-shadow: none; border: 1px solid #e5e7eb; }
+.fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fila-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.fila-form input { flex: 1; min-width: 200px; }
+.dos-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+.buscador { display: flex; gap: 8px; }
+.buscador input { width: 260px; max-width: 60vw; }
+input[type=search], input[type=number], input[type=date], select, .tarjeta input[type=text] {
+    padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; background: white; font-family: inherit;
+}
+.tarjeta input[type=text], .tarjeta select { width: 100%; }
+.numero { width: 80px; }
+.numero.ancho { width: 140px; }
+.casilla { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+
+.boton.chico { width: auto; margin-top: 0; padding: 9px 14px; font-size: 14px; }
+.boton.secundario { background: white; color: #0f766e; border: 1px solid #0f766e; }
+.boton.peligro { background: #b91c1c; }
+
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.filtro { padding: 8px 14px; border-radius: 999px; background: white; border: 1px solid #e5e7eb; text-decoration: none; color: #374151; font-size: 14px; }
+.filtro.activo { background: #0f766e; color: white; border-color: #0f766e; }
+.cuenta { display: inline-block; min-width: 22px; text-align: center; background: rgba(0,0,0,.08); border-radius: 999px; padding: 0 6px; margin-left: 4px; font-size: 12px; }
+.filtros-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; padding: 14px 18px; }
+.filtros-form label { margin: 0 0 4px; }
+
+.tabla-envoltura { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; background: white; font-size: 14px; }
+.contenido > .tabla-envoltura { border-radius: 14px; border: 1px solid #e5e7eb; }
+.tabla th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+.tabla td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.tabla tr.atrasado td { background: #fff7ed; }
+.nota-chica { color: #6b7280; font-size: 12px; }
+.kit { margin: 6px 0 0 18px; font-size: 12px; color: #4b5563; }
+.punto { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); margin-right: 6px; vertical-align: middle; }
+
+.estado { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #e5e7eb; color: #374151; margin-left: 4px; }
+.estado.pendiente { background: #fef3c7; color: #92400e; }
+.estado.preparado { background: #dbeafe; color: #1e40af; }
+.estado.entregado, .estado.parcial, .estado.devolucion_parcial { background: #ede9fe; color: #5b21b6; }
+.estado.devuelto { background: #d1fae5; color: #065f46; }
+.estado.cancelado { background: #f3f4f6; color: #6b7280; }
+.estado.atrasado { background: #fee2e2; color: #b91c1c; }
+.estado.hoy { background: #ccfbf1; color: #115e59; }
+
+.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px; margin-top: 16px; }
+.datos dt { font-size: 12px; color: #6b7280; }
+.datos dd { font-weight: 600; }
+.dato.alerta strong { color: #b91c1c; }
+.lista-simple { list-style: none; display: grid; gap: 6px; font-size: 14px; }
+.observaciones { font-size: 14px; color: #374151; }
+.vacio { padding: 30px; text-align: center; color: #6b7280; background: white; border-radius: 14px; }
+.paginas { display: flex; gap: 16px; justify-content: center; margin-top: 16px; font-size: 14px; }
+.tabla td:first-child a { white-space: nowrap; }

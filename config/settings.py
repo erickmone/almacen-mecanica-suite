@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     "vales",
     "catalogos",
     "personal",
+    "maquinas",
+    "almacen",
 ]
 
 MIDDLEWARE = [

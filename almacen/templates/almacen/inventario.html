@@ -1,0 +1,54 @@
+{% extends "almacen/base.html" %}
+{% block titulo %}Inventario{% endblock %}
+{% block navegacion %}{% with seccion_activa="inventario" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado fila">
+    <h1>Inventario</h1>
+    <form method="get" class="buscador">
+        <input type="hidden" name="filtro" value="{{ filtro }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Material o ubicación">
+        <button type="submit" class="boton chico">Buscar</button>
+    </form>
+</section>
+
+<section class="resumen">
+    <div class="dato"><strong>{{ resumen.con_conteo }}</strong><span>materiales con conteo</span></div>
+    <div class="dato"><strong>{{ resumen.sin_conteo }}</strong><span>sin contar todavía</span></div>
+    <div class="dato {% if resumen.stock_bajo %}alerta{% endif %}"><strong>{{ resumen.stock_bajo }}</strong><span>con existencia baja</span></div>
+</section>
+
+{% if resumen.sin_conteo %}
+<p class="aviso">Los materiales sin conteo se prestan sin descontar nada. Para empezar a llevar su existencia, abre el material y registra un «Ajuste por conteo físico» con lo que hay en el anaquel.</p>
+{% endif %}
+
+<nav class="filtros">
+    <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="filtro {% if not filtro %}activo{% endif %}">Todos</a>
+    <a href="?filtro=bajo{% if q %}&q={{ q|urlencode }}{% endif %}" class="filtro {% if filtro == 'bajo' %}activo{% endif %}">Existencia baja</a>
+    <a href="?filtro=sin_conteo{% if q %}&q={{ q|urlencode }}{% endif %}" class="filtro {% if filtro == 'sin_conteo' %}activo{% endif %}">Sin conteo</a>
+    <a href="?filtro=consumibles{% if q %}&q={{ q|urlencode }}{% endif %}" class="filtro {% if filtro == 'consumibles' %}activo{% endif %}">Consumibles</a>
+</nav>
+
+{% for grupo in secciones %}
+<section class="tarjeta">
+    <h2><span class="punto" style="background: {{ grupo.seccion.color_fondo }}"></span>{{ grupo.seccion.nombre }}</h2>
+    <div class="tabla-envoltura">
+    <table class="tabla">
+        <thead><tr><th>Material</th><th>Ubicación</th><th>En almacén</th><th>Prestadas</th><th>Mínimo</th></tr></thead>
+        <tbody>
+        {% for m in grupo.materiales %}
+        <tr class="{% if m.stock_bajo %}atrasado{% endif %}">
+            <td><a href="{% url 'almacen:material' m.pk %}"><strong>{{ m.nombre }}</strong></a>{% if m.tipo == "KIT" %} <span class="etiqueta">Kit</span>{% endif %}{% if m.consumible %} <span class="etiqueta">Consumible</span>{% endif %}</td>
+            <td>{{ m.ubicacion|default:"—" }}</td>
+            <td>{% if m.lleva_conteo %}<strong>{{ m.existencia }}</strong>{% if m.stock_bajo %} <span class="estado atrasado">Bajo</span>{% endif %}{% else %}<span class="nota-chica">sin conteo</span>{% endif %}</td>
+            <td>{{ m.prestadas }}</td>
+            <td>{{ m.stock_minimo|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</section>
+{% empty %}
+<p class="vacio">No hay materiales con ese filtro.</p>
+{% endfor %}
+{% endblock %}
