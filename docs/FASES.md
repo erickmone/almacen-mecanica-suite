@@ -6,7 +6,7 @@ Al terminar una fase, el sistema queda usable.
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 1. Base | Cuentas del personal con roles, panel del personal, catálogos de niveles, carreras, periodos, materias y profesores; el vale elige materia y profesor del catálogo | Hecha (en revisión) |
-| 2. Almacén e inventario | Pantalla del almacenista para preparar, entregar (asignando la máquina) y recibir; "Mis vales" para el alumno; existencias y movimientos | Pendiente |
+| 2. Almacén e inventario | Pantalla del almacenista para preparar, entregar (asignando la máquina) y recibir; "Mis vales" para el alumno; existencias y movimientos | Hecha (en revisión) |
 | 3. Bot de avisos | Telegram: vale nuevo, resumen de las 20:00, destinatarios administrables; WhatsApp después | Pendiente |
 | 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Pendiente |
 | 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Pendiente |
@@ -21,6 +21,12 @@ Al terminar una fase, el sistema queda usable.
   al entregar.
 - 2026-12-02: avisos al teléfono del almacenista por Telegram; WhatsApp oficial
   después. Los destinatarios se dan de alta y de baja desde la app.
+
+- 2026-12-03 (fase 2): el inventario empieza "sin conteo" para no frenar los
+  préstamos. Cada material empieza a descontar cuando el almacenista registra
+  su primer conteo. Se puede entregar menos de lo pedido. Lo dañado o perdido
+  no regresa al inventario (en la fase 4 abrirá una incidencia sola). El
+  alumno puede cancelar su vale solo mientras está pendiente.
 
 ## Preguntas abiertas
 

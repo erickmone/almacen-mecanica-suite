@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -162,6 +163,54 @@ class Vale(models.Model):
 
 
     # ============================================================
+    # ATENCIÓN EN EL ALMACÉN (fase 2)
+    # ============================================================
+
+    # Máquina donde trabaja el alumno. La asigna el almacenista
+    # al entregar el material.
+
+    maquina = models.ForeignKey(
+        "maquinas.Maquina",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="vales",
+        verbose_name="Máquina asignada",
+    )
+
+
+    preparado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="vales_preparados",
+        verbose_name="Preparado por",
+    )
+
+
+    entregado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="vales_entregados",
+        verbose_name="Entregado por",
+    )
+
+
+    recibido_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="vales_recibidos",
+        verbose_name="Recibido por",
+        help_text="Quien recibió la última devolución.",
+    )
+
+
+    # ============================================================
     # OBSERVACIONES
     # ============================================================
 
@@ -169,6 +218,46 @@ class Vale(models.Model):
         blank=True,
         verbose_name="Observaciones",
     )
+
+
+    # ============================================================
+    # AYUDAS PARA LAS PANTALLAS
+    # ============================================================
+
+    ESTADOS_ABIERTOS = (
+        Estado.PENDIENTE,
+        Estado.PREPARADO,
+    )
+
+    ESTADOS_PRESTADOS = (
+        Estado.ENTREGADO,
+        Estado.DEVOLUCION_PARCIAL,
+    )
+
+    @property
+    def puede_prepararse(self):
+        return self.estado == self.Estado.PENDIENTE
+
+    @property
+    def puede_entregarse(self):
+        return self.estado in self.ESTADOS_ABIERTOS
+
+    @property
+    def puede_cancelarse(self):
+        return self.estado in self.ESTADOS_ABIERTOS
+
+    @property
+    def puede_recibirse(self):
+        return self.estado in self.ESTADOS_PRESTADOS
+
+    @property
+    def atrasado(self):
+        """Pendiente o preparado con fecha de entrega ya pasada."""
+        return (
+            self.estado in self.ESTADOS_ABIERTOS
+            and self.fecha_entrega_programada is not None
+            and self.fecha_entrega_programada < timezone.localdate()
+        )
 
 
     # ============================================================
@@ -345,7 +434,42 @@ class DetalleVale(models.Model):
     cantidad_devuelta = models.PositiveIntegerField(
         default=0,
         verbose_name="Cantidad devuelta",
+        help_text="Unidades que regresaron en buen estado.",
     )
+
+
+    cantidad_danada = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Cantidad dañada",
+    )
+
+
+    cantidad_perdida = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Cantidad perdida",
+    )
+
+
+    # Se copia del material al entregar. Lo consumible no se devuelve.
+
+    consumible = models.BooleanField(
+        default=False,
+        verbose_name="Consumible",
+    )
+
+
+    @property
+    def cantidad_pendiente(self):
+        """Unidades prestadas que aún no regresan (ni buenas ni reportadas)."""
+        if self.consumible:
+            return 0
+        return max(
+            self.cantidad_entregada
+            - self.cantidad_devuelta
+            - self.cantidad_danada
+            - self.cantidad_perdida,
+            0,
+        )
 
 
     # =============================================================

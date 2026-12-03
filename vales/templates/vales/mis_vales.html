@@ -1,0 +1,120 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Mis vales
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'vales/css/vales.css' %}?v=2"
+    >
+
+</head>
+
+
+<body>
+
+    <main class="pagina-confirmacion">
+
+        <section class="confirmacion">
+
+            {% if messages %}
+            <ul class="mensajes">
+                {% for m in messages %}
+                <li class="{{ m.tags }}">{{ m }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+
+            <span class="etiqueta">
+                {{ alumno.matricula }}
+            </span>
+
+            <h1>
+                Mis vales
+            </h1>
+
+
+            {% if adeudo %}
+
+            <div class="aviso">
+                Tienes material prestado en
+                {{ adeudo|length }} vale{{ adeudo|length|pluralize }}.
+                Devuélvelo al almacén al terminar tu práctica.
+            </div>
+
+            {% endif %}
+
+
+            <div class="lista-vales">
+
+                {% for vale in vales %}
+
+                <a
+                    class="vale-fila"
+                    href="{% url 'vales:confirmacion' vale.pk %}"
+                >
+
+                    <div>
+                        <strong>{{ vale.folio }}</strong>
+
+                        <small>
+                            {{ vale.materia|default:"Sin materia" }}
+                            · {{ vale.detalles.all|length }}
+                            artículo{{ vale.detalles.all|length|pluralize }}
+                            · {{ vale.fecha_solicitud|date:"d/m/Y" }}
+                        </small>
+                    </div>
+
+                    <span class="chip {{ vale.estado|lower }}">
+                        {{ vale.get_estado_display }}
+                    </span>
+
+                </a>
+
+                {% empty %}
+
+                <p class="descripcion">
+                    Todavía no has generado ningún vale.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <a
+                href="{% url 'materiales:secciones' %}"
+                class="terminar"
+            >
+                Nueva solicitud
+            </a>
+
+
+            <a
+                href="{% url 'alumnos:salir' %}"
+                class="secundario"
+            >
+                Salir
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

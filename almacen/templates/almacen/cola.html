@@ -1,0 +1,65 @@
+{% extends "almacen/base.html" %}
+{% block titulo %}Vales{% endblock %}
+{% block navegacion %}{% with seccion_activa="vales" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado fila">
+    <h1>Vales</h1>
+    <form method="get" class="buscador">
+        <input type="hidden" name="ver" value="{{ ver }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Folio, matrícula o nombre">
+        <button type="submit" class="boton chico">Buscar</button>
+    </form>
+</section>
+
+<nav class="filtros">
+    {% for p in pestanas %}
+    <a href="?ver={{ p.clave }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="filtro {% if p.activa %}activo{% endif %}">
+        {{ p.titulo }} <span class="cuenta">{{ p.total }}</span>
+    </a>
+    {% endfor %}
+</nav>
+
+{% if pagina.object_list %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead>
+        <tr>
+            <th>Folio</th>
+            <th>Alumno</th>
+            <th>Materia</th>
+            <th>Material</th>
+            {% if ver == "prestados" %}<th>Entregado</th><th>Máquina</th>
+            {% elif ver == "cerrados" %}<th>Cerrado</th><th>Estado</th>
+            {% else %}<th>Para el día</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for vale in pagina %}
+        <tr class="{% if vale.atrasado %}atrasado{% endif %}">
+            <td><a href="{% url 'almacen:vale' vale.pk %}"><strong>{{ vale.folio }}</strong></a></td>
+            <td>{{ vale.alumno.nombre }} {{ vale.alumno.apellido_paterno }}<br><span class="nota-chica">{{ vale.alumno.matricula }} · {{ vale.alumno.grupo }}</span></td>
+            <td>{{ vale.materia|default:"—" }}</td>
+            <td>{{ vale.detalles.all|length }} artículo{{ vale.detalles.all|length|pluralize }}</td>
+            {% if ver == "prestados" %}
+            <td>{{ vale.fecha_entrega|date:"d/m H:i" }}{% if vale.estado == "DEVOLUCION_PARCIAL" %}<br><span class="estado parcial">Devolución parcial</span>{% endif %}</td>
+            <td>{{ vale.maquina|default:"—" }}</td>
+            {% elif ver == "cerrados" %}
+            <td>{{ vale.fecha_cierre|date:"d/m/Y H:i" }}</td>
+            <td><span class="estado {{ vale.estado|lower }}">{{ vale.get_estado_display }}</span></td>
+            {% else %}
+            <td>
+                {{ vale.fecha_entrega_programada|date:"D d/m"|default:"—" }}
+                {% if vale.atrasado %}<span class="estado atrasado">Atrasado</span>
+                {% elif vale.fecha_entrega_programada == hoy %}<span class="estado hoy">Hoy</span>{% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "almacen/_paginas.html" %}
+{% else %}
+<p class="vacio">No hay vales en esta lista{% if q %} con «{{ q }}»{% endif %}.</p>
+{% endif %}
+{% endblock %}

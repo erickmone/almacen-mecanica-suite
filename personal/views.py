@@ -45,8 +45,18 @@ def inicio(request):
     if tiene_rol(usuario, ALMACENISTA, ENCARGADO):
         modulos.append(_modulo(
             "Vales",
-            "Por ahora se atienden desde la administración. En la fase 2 tendrán su propia pantalla para preparar, entregar y recibir.",
-            reverse("admin:vales_vale_changelist"),
+            "Prepara, entrega (asignando la máquina) y recibe la devolución de los vales.",
+            reverse("almacen:cola"),
+        ))
+        modulos.append(_modulo(
+            "Inventario",
+            "Existencias de materiales y kits, entradas, bajas y conteos.",
+            reverse("almacen:inventario"),
+        ))
+        modulos.append(_modulo(
+            "Máquinas",
+            "Tornos, taladros fresadores, fresadoras y soldadoras: alta y estado (operativa, en mantenimiento o fuera de servicio).",
+            reverse("admin:maquinas_maquina_changelist"),
         ))
 
     if tiene_rol(usuario, ENCARGADO):
@@ -73,17 +83,17 @@ def inicio(request):
         ))
 
     if tiene_rol(usuario, ALMACENISTA, ENCARGADO):
-        modulos.append(_modulo("Inventario", "Existencias de materiales y kits.", fase=2))
         modulos.append(_modulo("Avisos por Telegram", "Mensajes al almacenista cuando llega un vale.", fase=3))
     if tiene_rol(usuario, ALMACENISTA, ACCESO_ESPECIAL, ENCARGADO):
         modulos.append(_modulo("Incidencias", "Reportes de incidencias y su seguimiento.", fase=4))
     if tiene_rol(usuario, ENCARGADO):
         modulos.append(_modulo("Horarios del taller", "Clases que usan el taller por nivel.", fase=5))
-        modulos.append(_modulo("Máquinas y mantenimiento", "Checklists y relojes de mantenimiento.", fase=6))
+        modulos.append(_modulo("Checklists y mantenimiento", "Checklists de máquinas y relojes de mantenimiento por horas de uso.", fase=6))
         modulos.append(_modulo("Cortes de administrador", "Estadísticas y reportes.", fase=7))
 
     resumen = {
         "vales_pendientes": Vale.objects.filter(estado=Vale.Estado.PENDIENTE).count(),
+        "vales_prestados": Vale.objects.filter(estado__in=Vale.ESTADOS_PRESTADOS).count(),
         "periodos_vigentes": Periodo.objects.vigentes().count(),
         "materias_vigentes": Materia.objects.vigentes().count(),
     }

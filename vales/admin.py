@@ -15,6 +15,9 @@ class DetalleValeInline(admin.TabularInline):
         "cantidad_solicitada",
         "cantidad_entregada",
         "cantidad_devuelta",
+        "cantidad_danada",
+        "cantidad_perdida",
+        "consumible",
         "estado",
     )
 
@@ -36,6 +39,7 @@ class ValeAdmin(admin.ModelAdmin):
         "fecha_entrega_programada",
         "fecha_solicitud",
         "estado",
+        "maquina",
     )
 
     list_filter = (
@@ -60,6 +64,9 @@ class ValeAdmin(admin.ModelAdmin):
     readonly_fields = (
         "folio",
         "fecha_solicitud",
+        "preparado_por",
+        "entregado_por",
+        "recibido_por",
     )
 
     inlines = [

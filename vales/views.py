@@ -13,6 +13,8 @@ from django.views.decorators.http import require_POST
 from alumnos.models import Alumno
 from materiales.models import Material
 
+from almacen.servicios import ErrorAlmacen, cancelar as cancelar_vale
+
 from .models import DetalleVale, Vale
 from .practica import leer_y_validar, limpiar_sesion
 
@@ -488,6 +490,15 @@ def confirmacion(request, pk):
     )
 
 
+    # Recién generado: se muestra el mensaje de "Tu vale fue generado".
+    # Si el alumno vuelve después desde "Mis vales", se muestra su estado.
+
+    recien_generado = (
+        request.session.get("ultimo_vale_id") == vale.pk
+        and vale.estado == Vale.Estado.PENDIENTE
+    )
+
+
     return render(
         request,
         "vales/confirmacion.html",
@@ -495,5 +506,100 @@ def confirmacion(request, pk):
             "vale": vale,
             "total_unidades":
                 total_unidades,
+            "recien_generado":
+                recien_generado,
         },
+    )
+
+
+# ============================================================
+# MIS VALES (ALUMNO)
+# ============================================================
+
+def mis_vales(request):
+
+    alumno_id = request.session.get(
+        "alumno_id"
+    )
+
+    if not alumno_id:
+
+        return redirect(
+            "alumnos:identificar"
+        )
+
+
+    alumno = get_object_or_404(
+        Alumno,
+        id=alumno_id,
+    )
+
+
+    vales = (
+        alumno.vales
+        .prefetch_related("detalles")
+        .order_by("-fecha_solicitud")
+    )
+
+
+    adeudo = [
+        vale for vale in vales
+        if vale.estado in Vale.ESTADOS_PRESTADOS
+    ]
+
+
+    return render(
+        request,
+        "vales/mis_vales.html",
+        {
+            "alumno": alumno,
+            "vales": vales,
+            "adeudo": adeudo,
+        },
+    )
+
+
+@require_POST
+def cancelar(request, pk):
+
+    alumno_id = request.session.get(
+        "alumno_id"
+    )
+
+    if not alumno_id:
+
+        return redirect(
+            "alumnos:identificar"
+        )
+
+
+    vale = get_object_or_404(
+        Vale,
+        pk=pk,
+        alumno_id=alumno_id,
+    )
+
+
+    try:
+
+        cancelar_vale(
+            vale,
+            por_alumno=True,
+        )
+
+        messages.success(
+            request,
+            f"Cancelaste el vale {vale.folio}.",
+        )
+
+    except ErrorAlmacen as error:
+
+        messages.error(
+            request,
+            str(error),
+        )
+
+
+    return redirect(
+        "vales:mis_vales"
     )

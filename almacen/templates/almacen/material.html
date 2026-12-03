@@ -1,0 +1,67 @@
+{% extends "almacen/base.html" %}
+{% block titulo %}{{ material.nombre }}{% endblock %}
+{% block navegacion %}{% with seccion_activa="inventario" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<p class="nota"><a href="{% url 'almacen:inventario' %}">← Volver al inventario</a></p>
+
+<section class="encabezado">
+    <h1>{{ material.nombre }}</h1>
+    <p class="nota">{{ material.seccion.nombre }}{% if material.tipo == "KIT" %} · Kit{% endif %}{% if material.consumible %} · Consumible{% endif %}</p>
+</section>
+
+<section class="resumen">
+    <div class="dato {% if material.stock_bajo %}alerta{% endif %}"><strong>{% if material.lleva_conteo %}{{ material.existencia }}{% else %}—{% endif %}</strong><span>en almacén{% if not material.lleva_conteo %} (sin conteo){% endif %}</span></div>
+    <div class="dato"><strong>{{ material.prestadas }}</strong><span>prestadas ahora</span></div>
+    <div class="dato"><strong>{{ material.stock_minimo|default:"—" }}</strong><span>existencia mínima</span></div>
+</section>
+
+<div class="dos-columnas">
+<section class="tarjeta">
+    <h2>Registrar movimiento</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="movimiento">
+        <label for="tipo">Tipo</label>
+        <select name="tipo" id="tipo" required>
+            {% for valor, texto in tipos %}<option value="{{ valor }}">{{ texto }}</option>{% endfor %}
+        </select>
+        <label for="cantidad">Cantidad</label>
+        <input type="number" class="numero ancho" name="cantidad" id="cantidad" min="0" required>
+        <p class="nota-chica">En un ajuste, escribe cuántas hay en el anaquel; la existencia queda igual a ese número.</p>
+        <label for="nota">Nota (opcional)</label>
+        <input type="text" name="nota" id="nota" maxlength="250" placeholder="Proveedor, motivo de la baja…">
+        <button type="submit" class="boton">Registrar</button>
+    </form>
+</section>
+
+<section class="tarjeta">
+    <h2>Datos del material</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="ajustes">
+        <label for="ubicacion">Ubicación</label>
+        <input type="text" name="ubicacion" id="ubicacion" maxlength="100" value="{{ material.ubicacion }}" placeholder="Anaquel 2, gaveta B…">
+        <label for="stock_minimo">Existencia mínima (0 = sin aviso)</label>
+        <input type="number" class="numero ancho" name="stock_minimo" id="stock_minimo" min="0" value="{{ material.stock_minimo }}">
+        <label class="casilla"><input type="checkbox" name="consumible" {% if material.consumible %}checked{% endif %}> Es consumible (se gasta, no se devuelve)</label>
+        <button type="submit" class="boton secundario">Guardar datos</button>
+    </form>
+</section>
+</div>
+
+{% if prestamos %}
+<section class="tarjeta">
+    <h2>Prestado ahora</h2>
+    <ul class="lista-simple">
+    {% for d in prestamos %}
+        <li><a href="{% url 'almacen:vale' d.vale.pk %}">{{ d.vale.folio }}</a> · {{ d.cantidad_pendiente }} · {{ d.vale.alumno.nombre }} {{ d.vale.alumno.apellido_paterno }} ({{ d.vale.alumno.grupo }}) · desde {{ d.vale.fecha_entrega|date:"d/m H:i" }}</li>
+    {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="tarjeta">
+    <h2>Últimos movimientos</h2>
+    {% include "almacen/_tabla_movimientos.html" with lista=movimientos sin_material=True %}
+</section>
+{% endblock %}

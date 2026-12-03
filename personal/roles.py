@@ -34,6 +34,8 @@ PERMISOS_POR_ROL = {
         + _todos("vales", "vale", "detallevale")
         + ["alumnos.view_alumno", "alumnos.change_alumno"]
         + ["auth.add_user", "auth.change_user", "auth.view_user", "auth.view_group"]
+        + _todos("maquinas", "maquina")
+        + ["almacen.view_movimientoinventario"]
     ),
     ALMACENISTA: (
         _ver("catalogos", *CATALOGOS)
@@ -41,6 +43,8 @@ PERMISOS_POR_ROL = {
         + ["vales.view_vale", "vales.change_vale"]
         + ["vales.view_detallevale", "vales.change_detallevale"]
         + ["alumnos.view_alumno"]
+        + ["maquinas.view_maquina", "maquinas.change_maquina"]
+        + ["almacen.view_movimientoinventario"]
     ),
     ACCESO_ESPECIAL: _ver("catalogos", *CATALOGOS),
     PROFESOR: _ver("catalogos", "periodo", "materia", "profesor"),

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo %}Personal{% endblock %} | Almacén de Mecánica</title>
-    <link rel="stylesheet" href="{% static 'personal/css/personal.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'personal/css/personal.css' %}?v=2">
+    {% block estilos %}{% endblock %}
 </head>
 <body>
     <header class="barra">
@@ -19,7 +20,13 @@
         </div>
         {% endif %}
     </header>
+    {% block navegacion %}{% endblock %}
     <main class="contenido">
+        {% if messages %}
+        <ul class="mensajes">
+            {% for m in messages %}<li class="mensaje {{ m.tags }}">{{ m }}</li>{% endfor %}
+        </ul>
+        {% endif %}
         {% block contenido %}{% endblock %}
     </main>
 </body>

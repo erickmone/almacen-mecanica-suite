@@ -1,0 +1,19 @@
+{% extends "almacen/base.html" %}
+{% block titulo %}Movimientos{% endblock %}
+{% block navegacion %}{% with seccion_activa="movimientos" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado"><h1>Movimientos de inventario</h1></section>
+
+<form method="get" class="filtros-form tarjeta secundaria">
+    <div><label for="f_tipo">Tipo</label>
+        <select name="tipo" id="f_tipo"><option value="">Todos</option>{% for v, t in tipos %}<option value="{{ v }}" {% if filtros.tipo == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div><label for="f_seccion">Sección</label>
+        <select name="seccion" id="f_seccion"><option value="">Todas</option>{% for s in secciones %}<option value="{{ s.pk }}" {% if filtros.seccion == s.pk %}selected{% endif %}>{{ s.nombre }}</option>{% endfor %}</select></div>
+    <div><label for="f_desde">Desde</label><input type="date" name="desde" id="f_desde" value="{{ filtros.desde }}"></div>
+    <div><label for="f_hasta">Hasta</label><input type="date" name="hasta" id="f_hasta" value="{{ filtros.hasta }}"></div>
+    <div><button type="submit" class="boton chico">Filtrar</button></div>
+</form>
+
+{% include "almacen/_tabla_movimientos.html" with lista=pagina.object_list %}
+{% include "almacen/_paginas.html" %}
+{% endblock %}

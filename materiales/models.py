@@ -83,6 +83,55 @@ class Material(models.Model):
         default=True,
     )
 
+    # ------------------------------------------------------------
+    # INVENTARIO (fase 2)
+    # ------------------------------------------------------------
+    #
+    # "existencia" son las unidades que hay en el almacén en este
+    # momento (no cuenta lo que está prestado). Vacío significa que
+    # todavía no se ha hecho el conteo de ese material: mientras
+    # tanto se presta sin descontar nada.
+    #
+    # La existencia solo cambia con movimientos de inventario
+    # (pantalla de Inventario), para que siempre quede registro.
+
+    existencia = models.PositiveIntegerField(
+        "Unidades en almacén",
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
+    stock_minimo = models.PositiveIntegerField(
+        "Existencia mínima",
+        default=0,
+        help_text="Si la existencia baja de este número, sale como stock bajo. 0 = sin aviso.",
+    )
+
+    consumible = models.BooleanField(
+        default=False,
+        help_text="Se gasta al usarse (electrodos, lijas...). No se espera devolución.",
+    )
+
+    ubicacion = models.CharField(
+        "Ubicación",
+        max_length=100,
+        blank=True,
+        help_text="Anaquel, gaveta o caja donde se guarda.",
+    )
+
+    @property
+    def lleva_conteo(self):
+        return self.existencia is not None
+
+    @property
+    def stock_bajo(self):
+        return (
+            self.existencia is not None
+            and self.stock_minimo > 0
+            and self.existencia < self.stock_minimo
+        )
+
     def __str__(self):
         return f"{self.seccion.nombre} - {self.nombre}"
 
