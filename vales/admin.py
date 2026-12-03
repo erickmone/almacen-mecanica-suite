@@ -31,13 +31,23 @@ class ValeAdmin(admin.ModelAdmin):
     list_display = (
         "folio",
         "alumno",
+        "materia",
+        "profesor_responsable",
+        "fecha_entrega_programada",
         "fecha_solicitud",
         "estado",
     )
 
     list_filter = (
         "estado",
+        "fecha_entrega_programada",
+        "materia_catalogo__periodo__nivel",
+        "profesor",
         "fecha_solicitud",
+    )
+
+    raw_id_fields = (
+        "materia_catalogo",
     )
 
     search_fields = (

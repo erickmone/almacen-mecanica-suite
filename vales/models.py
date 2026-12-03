@@ -5,48 +5,6 @@ from django.utils import timezone
 class Vale(models.Model):
 
     # ============================================================
-    # PROFESORES RESPONSABLES
-    # ============================================================
-
-    class ProfesorResponsable(models.TextChoices):
-
-        MANUEL_CASTILLO = (
-            "MANUEL_CASTILLO",
-            "Ing. Manuel Castillo",
-        )
-
-        MARCELINO_RODRIGUEZ = (
-            "MARCELINO_RODRIGUEZ",
-            "Marcelino Rodríguez",
-        )
-
-        ERICK_MORENO = (
-            "ERICK_MORENO",
-            "Erick Moreno",
-        )
-
-        RODOLFO = (
-            "RODOLFO",
-            "Rodolfo",
-        )
-
-        CRISTY = (
-            "CRISTY",
-            "Cristy",
-        )
-
-        MAR = (
-            "MAR",
-            "Mar",
-        )
-
-        MANUEL_LEYVA = (
-            "MANUEL_LEYVA",
-            "Manuel Leyva",
-        )
-
-
-    # ============================================================
     # ESTADOS DEL VALE
     # ============================================================
 
@@ -108,6 +66,32 @@ class Vale(models.Model):
     # DATOS DE LA PRÁCTICA
     # ============================================================
 
+    # Referencias a los catálogos (materia vigente y profesor).
+    # Pueden quedar vacías en vales anteriores a la fase 1.
+
+    materia_catalogo = models.ForeignKey(
+        "catalogos.Materia",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="vales",
+        verbose_name="Materia (catálogo)",
+    )
+
+
+    profesor = models.ForeignKey(
+        "catalogos.Profesor",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="vales",
+        verbose_name="Profesor (catálogo)",
+    )
+
+
+    # Copia histórica en texto: se conserva aunque después cambie
+    # o se borre la materia o el profesor del catálogo.
+
     materia = models.CharField(
         max_length=150,
         blank=True,
@@ -117,8 +101,7 @@ class Vale(models.Model):
 
 
     profesor_responsable = models.CharField(
-        max_length=40,
-        choices=ProfesorResponsable.choices,
+        max_length=150,
         blank=True,
         default="",
         verbose_name="Profesor responsable",

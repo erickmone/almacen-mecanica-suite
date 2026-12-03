@@ -20,7 +20,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-966fp-eihqtiy=vec16#l5vq(!9637xs0^ca)=@k!e3_9zvez='
+import os
+
+# La clave real se lee de la variable de entorno DJANGO_SECRET_KEY.
+# La de respaldo solo sirve para desarrollo en la red local.
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-966fp-eihqtiy=vec16#l5vq(!9637xs0^ca)=@k!e3_9zvez=",
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -46,6 +53,8 @@ INSTALLED_APPS = [
     "alumnos",
     "materiales",
     "vales",
+    "catalogos",
+    "personal",
 ]
 
 MIDDLEWARE = [
@@ -111,7 +120,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "es-mx"
 
 TIME_ZONE = "America/Mexico_City"
 
@@ -125,6 +134,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Panel del personal
+LOGIN_URL = "personal:entrar"
+LOGIN_REDIRECT_URL = "personal:inicio"
+LOGOUT_REDIRECT_URL = "portal:inicio"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

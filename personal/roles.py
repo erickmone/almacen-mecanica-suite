@@ -1,0 +1,79 @@
+"""Roles del personal y sus permisos.
+
+Los roles son grupos de Django. Se crean o actualizan solos cada vez que
+se ejecuta ``python manage.py migrate`` (ver ``personal.apps``), así que
+para dar acceso a alguien basta con asignarle el grupo en el admin.
+"""
+
+ENCARGADO = "Encargado de talleres"
+ALMACENISTA = "Almacenista"
+ACCESO_ESPECIAL = "Acceso especial"
+PROFESOR = "Profesor"
+
+ROLES = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL, PROFESOR]
+
+
+def _todos(app, *modelos):
+    return [
+        f"{app}.{accion}_{modelo}"
+        for modelo in modelos
+        for accion in ("add", "change", "delete", "view")
+    ]
+
+
+def _ver(app, *modelos):
+    return [f"{app}.view_{modelo}" for modelo in modelos]
+
+
+CATALOGOS = ("nivel", "carrera", "periodo", "profesor", "materia")
+
+PERMISOS_POR_ROL = {
+    ENCARGADO: (
+        _todos("catalogos", *CATALOGOS)
+        + _todos("materiales", "seccionmaterial", "material", "componentekit")
+        + _todos("vales", "vale", "detallevale")
+        + ["alumnos.view_alumno", "alumnos.change_alumno"]
+        + ["auth.add_user", "auth.change_user", "auth.view_user", "auth.view_group"]
+    ),
+    ALMACENISTA: (
+        _ver("catalogos", *CATALOGOS)
+        + _ver("materiales", "seccionmaterial", "material", "componentekit")
+        + ["vales.view_vale", "vales.change_vale"]
+        + ["vales.view_detallevale", "vales.change_detallevale"]
+        + ["alumnos.view_alumno"]
+    ),
+    ACCESO_ESPECIAL: _ver("catalogos", *CATALOGOS),
+    PROFESOR: _ver("catalogos", "periodo", "materia", "profesor"),
+}
+
+
+def tiene_rol(usuario, *roles):
+    """True si el usuario es superusuario o pertenece a alguno de los roles."""
+    if not usuario.is_authenticated:
+        return False
+    if usuario.is_superuser:
+        return True
+    return usuario.groups.filter(name__in=roles).exists()
+
+
+def configurar_roles(**kwargs):
+    """Crea los grupos y les asigna exactamente sus permisos."""
+    from django.contrib.auth.models import Group, Permission
+
+    for rol, permisos in PERMISOS_POR_ROL.items():
+        grupo, _ = Group.objects.get_or_create(name=rol)
+        objetos = []
+        for permiso in permisos:
+            app_label, codename = permiso.split(".")
+            try:
+                objetos.append(
+                    Permission.objects.get(
+                        content_type__app_label=app_label,
+                        codename=codename,
+                    )
+                )
+            except Permission.DoesNotExist:
+                # Puede pasar en la primera migración, antes de que
+                # existan todas las tablas; el siguiente migrate lo corrige.
+                continue
+        grupo.permissions.set(objetos)

@@ -1,0 +1,34 @@
+{% extends "personal/base.html" %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+<section class="encabezado">
+    <h1>Panel del personal</h1>
+    <p class="nota">Tu rol: {{ roles|join:", " }}</p>
+</section>
+
+<section class="resumen">
+    <div class="dato"><strong>{{ resumen.vales_pendientes }}</strong><span>vales pendientes</span></div>
+    <div class="dato"><strong>{{ resumen.periodos_vigentes }}</strong><span>periodos vigentes</span></div>
+    <div class="dato"><strong>{{ resumen.materias_vigentes }}</strong><span>materias vigentes</span></div>
+</section>
+
+{% if resumen.materias_vigentes == 0 %}
+<p class="aviso">No hay materias vigentes. Mientras no se den de alta, los alumnos escriben la materia a mano en su vale.</p>
+{% endif %}
+
+<section class="modulos">
+    {% for m in modulos %}
+        {% if m.url %}
+        <a class="modulo" href="{{ m.url }}">
+            <h2>{{ m.titulo }}</h2>
+            <p>{{ m.descripcion }}</p>
+        </a>
+        {% else %}
+        <div class="modulo proximo">
+            <h2>{{ m.titulo }} <span class="etiqueta">Fase {{ m.fase }}</span></h2>
+            <p>{{ m.descripcion }}</p>
+        </div>
+        {% endif %}
+    {% endfor %}
+</section>
+{% endblock %}
