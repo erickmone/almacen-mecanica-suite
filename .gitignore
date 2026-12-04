@@ -13,3 +13,6 @@ venv/
 .env
 *.log
 staticfiles/
+
+# Clave del bot de Telegram (nunca subir a GitHub)
+telegram_token.txt

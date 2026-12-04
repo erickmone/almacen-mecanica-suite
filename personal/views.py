@@ -83,7 +83,11 @@ def inicio(request):
         ))
 
     if tiene_rol(usuario, ALMACENISTA, ENCARGADO):
-        modulos.append(_modulo("Avisos por Telegram", "Mensajes al almacenista cuando llega un vale.", fase=3))
+        modulos.append(_modulo(
+            "Avisos por Telegram",
+            "Quién recibe en su teléfono el aviso de vale nuevo y el resumen de las 20:00, y el historial de mensajes.",
+            reverse("admin:avisos_destinatario_changelist"),
+        ))
     if tiene_rol(usuario, ALMACENISTA, ACCESO_ESPECIAL, ENCARGADO):
         modulos.append(_modulo("Incidencias", "Reportes de incidencias y su seguimiento.", fase=4))
     if tiene_rol(usuario, ENCARGADO):

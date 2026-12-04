@@ -1,3 +1,4 @@
+import logging
 from datetime import time, timedelta
 
 from django.contrib import messages
@@ -14,9 +15,12 @@ from alumnos.models import Alumno
 from materiales.models import Material
 
 from almacen.servicios import ErrorAlmacen, cancelar as cancelar_vale
+from avisos.servicios import avisar_vale_nuevo
 
 from .models import DetalleVale, Vale
 from .practica import leer_y_validar, limpiar_sesion
+
+logger = logging.getLogger(__name__)
 
 
 # ============================================================
@@ -415,6 +419,18 @@ def generar(request):
                     contenido_kit
                 ),
             )
+
+
+    # ========================================================
+    # AVISO AL ALMACENISTA (Telegram)
+    # Si falla, el vale ya quedó guardado; el fallo se ve en
+    # Administración -> Historial de avisos.
+    # ========================================================
+
+    try:
+        avisar_vale_nuevo(vale)
+    except Exception:
+        logger.exception("No se pudo preparar el aviso del vale %s", vale.pk)
 
 
     # ========================================================
