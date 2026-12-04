@@ -13,7 +13,10 @@ class PersonalConfig(AppConfig):
         from .roles import configurar_roles
         from .signals import marcar_como_personal
 
-        post_migrate.connect(configurar_roles, sender=self)
+        # Sin "sender": se ejecuta al terminar de migrar cada app, para que
+        # los permisos de las apps que van después de "personal" (máquinas,
+        # almacén, avisos) también queden asignados desde el primer migrate.
+        post_migrate.connect(configurar_roles, dispatch_uid="personal_configurar_roles")
         m2m_changed.connect(
             marcar_como_personal,
             sender=get_user_model().groups.through,
