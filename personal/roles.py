@@ -36,6 +36,8 @@ PERMISOS_POR_ROL = {
         + ["auth.add_user", "auth.change_user", "auth.view_user", "auth.view_group"]
         + _todos("maquinas", "maquina")
         + ["almacen.view_movimientoinventario"]
+        + _todos("avisos", "destinatario")
+        + ["avisos.view_aviso"]
     ),
     ALMACENISTA: (
         _ver("catalogos", *CATALOGOS)
@@ -45,6 +47,7 @@ PERMISOS_POR_ROL = {
         + ["alumnos.view_alumno"]
         + ["maquinas.view_maquina", "maquinas.change_maquina"]
         + ["almacen.view_movimientoinventario"]
+        + ["avisos.view_destinatario", "avisos.view_aviso"]
     ),
     ACCESO_ESPECIAL: _ver("catalogos", *CATALOGOS),
     PROFESOR: _ver("catalogos", "periodo", "materia", "profesor"),

@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "personal",
     "maquinas",
     "almacen",
+    "avisos",
 ]
 
 MIDDLEWARE = [
@@ -146,3 +147,28 @@ LOGOUT_REDIRECT_URL = "portal:inicio"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# ============================================================
+# AVISOS POR TELEGRAM (fase 3)
+#
+# La clave del bot (token de BotFather) NO va en el código.
+# Se lee de la variable de entorno TELEGRAM_BOT_TOKEN o, si no
+# existe, del archivo telegram_token.txt junto a manage.py.
+# Ese archivo está en .gitignore para que nunca suba a GitHub.
+# ============================================================
+
+def _leer_token_telegram():
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if token:
+        return token
+    archivo = BASE_DIR / "telegram_token.txt"
+    if archivo.exists():
+        return archivo.read_text(encoding="utf-8-sig").strip()
+    return ""
+
+
+TELEGRAM_BOT_TOKEN = _leer_token_telegram()
+
+# Enviar los avisos sin hacer esperar al alumno. Las pruebas lo apagan.
+AVISOS_EN_SEGUNDO_PLANO = True

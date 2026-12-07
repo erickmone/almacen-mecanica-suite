@@ -5,9 +5,9 @@ Al terminar una fase, el sistema queda usable.
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
-| 1. Base | Cuentas del personal con roles, panel del personal, catálogos de niveles, carreras, periodos, materias y profesores; el vale elige materia y profesor del catálogo | Hecha (en revisión) |
-| 2. Almacén e inventario | Pantalla del almacenista para preparar, entregar (asignando la máquina) y recibir; "Mis vales" para el alumno; existencias y movimientos | Hecha (en revisión) |
-| 3. Bot de avisos | Telegram: vale nuevo, resumen de las 20:00, destinatarios administrables; WhatsApp después | Pendiente |
+| 1. Base | Cuentas del personal con roles, panel del personal, catálogos de niveles, carreras, periodos, materias y profesores; el vale elige materia y profesor del catálogo | Hecha |
+| 2. Almacén e inventario | Pantalla del almacenista para preparar, entregar (asignando la máquina) y recibir; "Mis vales" para el alumno; existencias y movimientos | Hecha |
+| 3. Bot de avisos | Telegram: vale nuevo, resumen de las 20:00, destinatarios administrables; WhatsApp después | Hecha (en revisión) |
 | 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Pendiente |
 | 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Pendiente |
 | 6. Máquinas y mantenimiento | Fichas, checklists de tornos, taladros fresadores y fresadoras, relojes por horas de uso, incidencia por punto en MAL | Pendiente |
@@ -27,6 +27,13 @@ Al terminar una fase, el sistema queda usable.
   su primer conteo. Se puede entregar menos de lo pedido. Lo dañado o perdido
   no regresa al inventario (en la fase 4 abrirá una incidencia sola). El
   alumno puede cancelar su vale solo mientras está pendiente.
+
+- 2026-12-04 (fase 3): los avisos son texto simple. El aviso de vale nuevo
+  se envía en segundo plano: si Telegram falla, el vale se guarda igual y el
+  fallo queda en el historial de avisos. El token del bot vive fuera de Git
+  (`telegram_token.txt` o variable `TELEGRAM_BOT_TOKEN`). Los destinatarios
+  los administra el encargado; el almacenista solo los consulta. Guía:
+  [AVISOS_TELEGRAM.md](AVISOS_TELEGRAM.md).
 
 ## Preguntas abiertas
 

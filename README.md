@@ -19,6 +19,7 @@ documento [Suite del Taller de Mecánica: diseño](https://claude.ai/artifact/UL
 | Panel del personal | `/personal/` | Almacenista, encargado, acceso especial, profesores |
 | Almacén: vales | `/almacen/` | Almacenista y encargado: preparar, entregar y recibir |
 | Almacén: inventario | `/almacen/inventario/` | Almacenista y encargado: existencias y movimientos |
+| Avisos por Telegram | `/admin/avisos/` | Encargado: quién recibe avisos de vales nuevos y el resumen de las 20:00. Guía: [docs/AVISOS_TELEGRAM.md](docs/AVISOS_TELEGRAM.md) |
 | Administración | `/admin/` | Personal con rol (catálogos, vales, usuarios) |
 
 ## Instalar en una computadora nueva
@@ -60,7 +61,7 @@ Al asignar un grupo, la cuenta queda habilitada para el panel.
 
 | Rol | Puede |
 | --- | --- |
-| Encargado de talleres | Todo: catálogos, usuarios, vales, inventario, máquinas |
+| Encargado de talleres | Todo: catálogos, usuarios, vales, inventario, máquinas, destinatarios de avisos |
 | Almacenista | Atender vales, llevar el inventario, cambiar el estado de las máquinas, consultar catálogos |
 | Acceso especial | Consultar catálogos (en la fase 4: incidencias) |
 | Profesor | Consultar periodos y materias |
