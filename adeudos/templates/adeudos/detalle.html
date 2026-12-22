@@ -1,0 +1,54 @@
+{% extends "adeudos/base.html" %}
+{% block titulo %}{{ adeudo.folio }}{% endblock %}
+{% block navegacion %}{% with seccion_activa="lista" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<p class="nota"><a href="{% url 'adeudos:lista' %}">← Volver a los adeudos</a></p>
+<section class="tarjeta">
+    <h1>{{ adeudo.cantidad }} × {{ adeudo.concepto }}</h1>
+    <span class="estado {{ adeudo.estado|lower }}">{{ adeudo.get_estado_display }}</span>
+    <dl class="datos">
+        <div><dt>Alumno</dt><dd>{{ adeudo.alumno.nombre }} {{ adeudo.alumno.apellido_paterno }} {{ adeudo.alumno.apellido_materno }}</dd></div>
+        <div><dt>Matrícula y grupo</dt><dd>{{ adeudo.alumno.matricula }} · {{ adeudo.alumno.grupo }}</dd></div>
+        <div><dt>Folio</dt><dd>{{ adeudo.folio }}</dd></div>
+        <div><dt>Motivo</dt><dd>{{ adeudo.get_motivo_display }}</dd></div>
+        <div><dt>Desde</dt><dd>{{ adeudo.fecha|date:"d/m/Y" }}</dd></div>
+        <div><dt>Costo</dt><dd>{% if adeudo.costo is not None %}${{ adeudo.costo|floatformat:"2g" }}{% else %}—{% endif %}</dd></div>
+        {% if adeudo.vale %}<div><dt>Vale</dt><dd><a href="{% url 'almacen:vale' adeudo.vale_id %}">{{ adeudo.vale.folio }}</a></dd></div>{% endif %}
+        <div><dt>Lo registró</dt><dd>{{ creado_por }}, {{ adeudo.creado|date:"d/m/Y H:i" }}</dd></div>
+        {% if not adeudo.pendiente %}<div><dt>Lo marcó como {{ adeudo.get_estado_display|lower }}</dt><dd>{{ cerrado_por }}, {{ adeudo.fecha_cierre|date:"d/m/Y H:i" }}</dd></div>{% endif %}
+    </dl>
+    {% if adeudo.nota %}<p class="descripcion">{{ adeudo.nota|linebreaksbr }}</p>{% endif %}
+    {% if adeudo.nota_cierre %}<p class="descripcion"><strong>Al cerrarlo:</strong> {{ adeudo.nota_cierre|linebreaksbr }}</p>{% endif %}
+    {% if adeudo.estado == "SALDADO" and adeudo.material %}<p class="nota">Si repuso el material, súmalo al almacén con una «Entrada» en <a href="{% url 'almacen:material' adeudo.material_id %}">{{ adeudo.material.nombre }}</a>.</p>{% endif %}
+</section>
+
+{% if adeudo.pendiente %}
+<section class="tarjeta">
+    <h2>Marcar como saldado</h2>
+    <form method="post" action="{% url 'adeudos:saldar' adeudo.pk %}">
+        {% csrf_token %}
+        <label for="nota_saldar">¿Cómo lo repuso? (opcional)</label>
+        <input type="text" name="nota" id="nota_saldar" maxlength="300" placeholder="Entregó una pieza nueva…">
+        <button type="submit" class="boton">Marcar como saldado</button>
+    </form>
+</section>
+{% if puede_cancelar %}
+<section class="tarjeta secundaria">
+    <h2>Cancelar adeudo</h2>
+    <p class="nota">Úsalo si se registró por error o se perdona. No se borra: queda en «Cancelados».</p>
+    <form method="post" action="{% url 'adeudos:cancelar' adeudo.pk %}" class="fila-form">
+        {% csrf_token %}
+        <input type="text" name="nota" maxlength="300" placeholder="Por qué se cancela" aria-label="Por qué se cancela" required>
+        <button type="submit" class="boton peligro chico">Cancelar adeudo</button>
+    </form>
+</section>
+{% endif %}
+{% endif %}
+
+{% if otros %}
+<section class="tarjeta secundaria">
+    <h2>Otros adeudos pendientes de {{ adeudo.alumno.nombre }}</h2>
+    <ul class="lista-simple">{% for a in otros %}<li><a href="{% url 'adeudos:detalle' a.pk %}">{{ a.folio }}</a> · {{ a.cantidad }} × {{ a.concepto }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

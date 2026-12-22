@@ -460,3 +460,45 @@ body {
 .chip.entregado, .chip.devolucion_parcial { background: #ede9fe; color: #5b21b6; }
 .chip.devuelto { background: #d1fae5; color: #065f46; }
 .chip.cancelado { background: #f3f4f6; color: #6b7280; }
+
+
+
+/* Adeudos del alumno */
+
+.por-reponer {
+    margin-top: 18px;
+    padding: 16px;
+
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+
+    background: #fef2f2;
+    color: #7f1d1d;
+
+    text-align: left;
+    font-size: 14px;
+}
+
+
+.por-reponer h2 {
+    margin: 0 0 8px;
+
+    font-size: 16px;
+}
+
+
+.por-reponer ul {
+    display: grid;
+    gap: 8px;
+
+    margin: 0 0 10px;
+
+    list-style: none;
+}
+
+
+.por-reponer small {
+    display: block;
+
+    font-size: 12px;
+}

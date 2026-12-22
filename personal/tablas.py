@@ -25,6 +25,7 @@ FORMATOS = {
     "dias": "#,##0.0",
     "porcentaje": "0%",
     "calor": "0%",
+    "dinero": '"$"#,##0.00',
     "fecha": "dd/mm/yyyy",
 }
 
@@ -41,7 +42,7 @@ class Enlace(str):
 @dataclass
 class Columna:
     titulo: str
-    # texto, entero, horas, dias, porcentaje, fecha o calor (porcentaje con
+    # texto, entero, horas, dias, porcentaje, dinero, fecha o calor (porcentaje con
     # el fondo más oscuro mientras mayor sea).
     tipo: str = "texto"
     # Dibuja junto al número una barra proporcional al mayor de la columna.
@@ -101,6 +102,8 @@ def formatear(valor, tipo="texto"):
         return f"{number_format(100 * float(valor), decimal_pos=0)}%"
     if tipo == "horas":
         return f"{number_format(valor, decimal_pos=1)} h"
+    if tipo == "dinero":
+        return f"${number_format(valor, decimal_pos=2, use_l10n=True, force_grouping=True)}"
     if tipo == "dias":
         return number_format(valor, decimal_pos=1)
     return str(valor)

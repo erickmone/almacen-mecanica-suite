@@ -1,0 +1,71 @@
+{% extends "adeudos/base.html" %}
+{% block titulo %}Adeudos{% endblock %}
+{% block navegacion %}{% with seccion_activa="lista" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado fila">
+    <h1>Adeudos de alumnos</h1>
+    <a class="boton chico enlace-boton" href="{% url 'adeudos:nuevo' %}">Nuevo adeudo</a>
+</section>
+<section class="encabezado">
+    <form method="get" class="buscador">
+        <input type="hidden" name="ver" value="{{ ver }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Matrícula, nombre o folio" aria-label="Buscar">
+        <button type="submit" class="boton chico">Buscar</button>
+    </form>
+</section>
+
+<nav class="filtros">
+    {% for p in pestanas %}
+    <a href="?ver={{ p.clave }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="filtro {% if p.activa %}activo{% endif %}">{{ p.titulo }} <span class="cuenta">{{ p.total }}</span></a>
+    {% endfor %}
+</nav>
+
+{% if pagina.object_list %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Folio</th><th>Alumno</th><th>Debe</th><th>Motivo</th><th>Costo</th><th>Desde</th>{% if ver != "pendientes" %}<th>Cerrado</th>{% endif %}<th>Vale</th></tr></thead>
+    <tbody>
+    {% for a in pagina.object_list %}
+    <tr>
+        <td><a href="{% url 'adeudos:detalle' a.pk %}">{{ a.folio }}</a></td>
+        <td>{{ a.alumno.nombre }} {{ a.alumno.apellido_paterno }} {{ a.alumno.apellido_materno }}<br><span class="nota-chica">{{ a.alumno.matricula }} · {{ a.alumno.grupo }}</span></td>
+        <td><strong>{{ a.cantidad }} × {{ a.concepto }}</strong></td>
+        <td>{{ a.get_motivo_display }}</td>
+        <td>{% if a.costo is not None %}${{ a.costo|floatformat:"2g" }}{% else %}—{% endif %}</td>
+        <td>{{ a.fecha|date:"d/m/Y" }}</td>
+        {% if ver != "pendientes" %}<td>{{ a.fecha_cierre|date:"d/m/Y" }}</td>{% endif %}
+        <td>{% if a.vale %}<a href="{% url 'almacen:vale' a.vale_id %}">{{ a.vale.folio }}</a>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "almacen/_paginas.html" %}
+{% else %}
+<p class="vacio">No hay adeudos {{ ver }}{% if q %} con «{{ q }}»{% endif %}.</p>
+{% endif %}
+
+{% if ver == "pendientes" %}
+<h2 class="subtitulo">Material prestado sin devolver</h2>
+<p class="nota">Sale solo de los vales entregados y se quita al recibir el material. Aquí no hay que anotar nada.</p>
+{% if sin_devolver %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Vale</th><th>Alumno</th><th>Material</th><th>Entregado</th></tr></thead>
+    <tbody>
+    {% for d in sin_devolver %}
+    <tr class="{% if d.dias %}atrasado{% endif %}">
+        <td><a href="{% url 'almacen:vale' d.vale_id %}">{{ d.vale.folio }}</a></td>
+        <td>{{ d.vale.alumno.nombre }} {{ d.vale.alumno.apellido_paterno }} {{ d.vale.alumno.apellido_materno }}<br><span class="nota-chica">{{ d.vale.alumno.matricula }} · {{ d.vale.alumno.grupo }}</span></td>
+        <td><strong>{{ d.cantidad_pendiente }} × {{ d.nombre_material }}</strong></td>
+        <td>{{ d.vale.fecha_entrega|date:"d/m/Y" }} {% if d.dias %}<span class="estado atrasado">Hace {{ d.dias }} día{{ d.dias|pluralize }}</span>{% else %}<span class="estado hoy">Hoy</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="vacio">No hay material prestado{% if q %} con «{{ q }}»{% endif %}.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

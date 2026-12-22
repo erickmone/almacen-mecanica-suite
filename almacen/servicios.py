@@ -8,6 +8,7 @@ una transacción: si algo falla, no se guarda nada a medias.
 from django.db import transaction
 from django.utils import timezone
 
+from adeudos.servicios import crear_por_perdida
 from incidencias.servicios import abrir_por_devolucion
 from maquinas.servicios import (
     ErrorMaquina,
@@ -241,8 +242,9 @@ def recibir(vale, usuario, devoluciones, observaciones="", horas_maquina=None):
 
     ``devoluciones`` es ``{id_detalle: (buenas, dañadas, perdidas)}``.
     Se puede recibir por partes; el vale se cierra cuando ya no queda
-    nada pendiente. Lo dañado o perdido abre incidencias, que quedan en
-    ``vale.incidencias_abiertas`` para mostrarlas en la pantalla.
+    nada pendiente. Lo dañado o perdido abre incidencias y lo perdido crea un
+    adeudo del alumno. Quedan en ``vale.incidencias_abiertas`` y
+    ``vale.adeudos_creados`` para mostrarlos en la pantalla.
 
     ``horas_maquina`` son las horas que escribió el almacenista. Vacío deja las
     de la clase o calcula el tiempo desde la entrega.
@@ -277,7 +279,7 @@ def recibir(vale, usuario, devoluciones, observaciones="", horas_maquina=None):
         if recibido == 0:
             raise ErrorAlmacen("Indica cuántas unidades se reciben.")
 
-        abiertas = []
+        abiertas, adeudos = [], []
         for detalle, buenas, danadas, perdidas in cambios:
             if buenas:
                 registrar_movimiento(
@@ -293,6 +295,7 @@ def recibir(vale, usuario, devoluciones, observaciones="", horas_maquina=None):
                     detalle.material, Tipo.DANO_PERDIDA, perdidas, usuario=usuario, vale=vale,
                     nota="Perdido",
                 )
+                adeudos.append(crear_por_perdida(detalle, vale, usuario, perdidas, observaciones))
             abiertas += abrir_por_devolucion(
                 detalle, vale, usuario,
                 danadas=danadas, perdidas=perdidas, nota=observaciones,
@@ -318,5 +321,6 @@ def recibir(vale, usuario, devoluciones, observaciones="", horas_maquina=None):
             vale.fecha_cierre = timezone.now()
         vale.save()
         vale.incidencias_abiertas = abiertas
+        vale.adeudos_creados = adeudos
         vale.uso_maquina = _registrar_uso(vale, usuario, horas_maquina)
         return vale

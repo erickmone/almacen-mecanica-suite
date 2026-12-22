@@ -571,6 +571,9 @@ def mis_vales(request):
             "alumno": alumno,
             "vales": vales,
             "adeudo": adeudo,
+            "por_reponer": alumno.adeudos.filter(
+                estado="PENDIENTE"
+            ).select_related("vale"),
         },
     )
 

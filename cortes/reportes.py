@@ -12,6 +12,7 @@ from django.db.models import Count, F, Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 
+from adeudos.models import Adeudo
 from horarios.models import Clase
 from horarios.servicios import impartidas_por_nivel, sesiones_en_rango, sin_adornos
 from incidencias.models import Incidencia
@@ -373,6 +374,16 @@ def consumibles(filtro):
     }
 
 
+def _adeudos_registrados(filtro):
+    """Lo que falta reponer: lo perdido y lo que el almacén anotó a mano."""
+    pendientes = filtro.por_nivel(
+        Adeudo.objects.filter(estado=Adeudo.Estado.PENDIENTE), "vale__",
+    )
+    return filtro.por_area(pendientes, "material__seccion").select_related(
+        "alumno", "vale",
+    ).order_by("fecha", "id")
+
+
 def adeudos(filtro):
     detalles = filtro.por_nivel(
         DetalleVale.objects.filter(vale__estado__in=Vale.ESTADOS_PRESTADOS), "vale__",
@@ -399,11 +410,22 @@ def adeudos(filtro):
         grupo[1].add(alumno.pk)
         grupo[2] += d.cantidad_pendiente
 
+    registrados = [
+        [
+            f"{a.alumno.nombre} {a.alumno.apellido_paterno} {a.alumno.apellido_materno}".strip(),
+            a.alumno.matricula, a.alumno.grupo,
+            Enlace(str(a), reverse("adeudos:detalle", args=[a.pk])),
+            a.concepto, a.cantidad, a.get_motivo_display(), a.costo, a.fecha,
+        ]
+        for a in _adeudos_registrados(filtro)
+    ]
+
     return {
         "cifras": [
             ("Alumnos con material", len(alumnos), "entero"),
             ("Unidades sin devolver", sum(f[6] for f in filas), "entero"),
             ("De días anteriores", sum(f[6] for f in filas if f[8]), "entero"),
+            ("Unidades por reponer", sum(f[5] for f in registrados), "entero"),
         ],
         "tablas": [
             Tabla("Por alumno", [
@@ -416,8 +438,17 @@ def adeudos(filtro):
                 Columna("Unidades sin devolver", "entero", barra=True),
             ], _de_mayor_a_menor([[n, len(a), u] for n, a, u in grupos.values()], 2),
                 vacio="Nadie debe material."),
+            Tabla("Por reponer", [
+                Columna("Alumno"), Columna("Matrícula"), Columna("Grupo"), Columna("Adeudo"),
+                Columna("Qué debe"), Columna("Cantidad", "entero"), Columna("Motivo"),
+                Columna("Costo", "dinero"), Columna("Desde", "fecha"),
+            ], registrados, vacio="No hay adeudos pendientes."),
         ],
-        "notas": ["Muestra lo que falta por devolver hoy, sin importar las fechas elegidas."],
+        "notas": [
+            "Muestra lo que falta por devolver y por reponer hoy, sin importar las fechas elegidas.",
+            "Los adeudos sin vale no tienen nivel, y los escritos a mano no tienen área: "
+            "no salen al usar esos filtros.",
+        ],
     }
 
 
@@ -743,7 +774,7 @@ REPORTES = {
         ),
         Definicion(
             "adeudos", "Adeudos",
-            "Alumnos y grupos con material sin devolver hoy.",
+            "Alumnos con material sin devolver o por reponer hoy.",
             adeudos, ("nivel", "area"), operativo=True,
         ),
     ]

@@ -11,6 +11,8 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
+from adeudos.models import Adeudo
+from adeudos.servicios import alumnos_que_deben, sin_devolver
 from horarios.servicios import agregar_clases
 from maquinas.models import Maquina
 from maquinas.servicios import uso_de
@@ -91,6 +93,9 @@ def cola(request):
 
     pagina = Paginator(vales, 50).get_page(request.GET.get("pagina"))
     pagina.object_list = agregar_clases(pagina.object_list)
+    deben = alumnos_que_deben({v.alumno_id for v in pagina.object_list})
+    for vale in pagina.object_list:
+        vale.alumno_debe = vale.alumno_id in deben
 
     return render(request, "almacen/cola.html", {
         "pestanas": pestanas,
@@ -129,6 +134,8 @@ def detalle_vale(request, pk):
     detalles = list(vale.detalles.select_related("material").order_by("id"))
     sugeridas, otras = _maquinas_para(vale) if vale.puede_entregarse else ([], [])
     uso = uso_de(vale) if vale.maquina else None
+    adeudos = list(vale.adeudos.all())
+    con_adeudo = {a.material_id for a in adeudos if a.motivo == Adeudo.Motivo.DANADO}
 
     return render(request, "almacen/vale.html", {
         "vale": vale,
@@ -137,6 +144,15 @@ def detalle_vale(request, pk):
         "maquinas_otras": otras,
         "movimientos": vale.movimientos.select_related("material", "usuario"),
         "incidencias": vale.incidencias.all(),
+        "adeudos": adeudos,
+        # Lo dañado que aún no tiene adeudo: lo decide el almacenista.
+        "danados_sin_adeudo": [
+            d for d in detalles if d.cantidad_danada and d.material_id not in con_adeudo
+        ],
+        "adeudos_alumno": vale.alumno.adeudos.filter(estado=Adeudo.Estado.PENDIENTE),
+        "prestado_antes": [
+            d for d in sin_devolver(vale__alumno=vale.alumno) if d.dias and d.vale_id != vale.pk
+        ],
         "uso": uso,
         "comparten_uso": uso.vales.count() if uso else 0,
     })
@@ -220,6 +236,11 @@ def recibir(request, pk):
         if vale.incidencias_abiertas:
             folios = ", ".join(i.folio for i in vale.incidencias_abiertas)
             messages.warning(request, f"Se abrió incidencia por lo dañado o perdido: {folios}.")
+        if vale.adeudos_creados:
+            folios = ", ".join(a.folio for a in vale.adeudos_creados)
+            messages.warning(request, f"Se registró el adeudo del alumno por lo perdido: {folios}.")
+        if any(danadas not in ("", "0", 0) for _, danadas, _ in devoluciones.values()):
+            messages.warning(request, "Si el alumno debe reponer lo dañado, agrégalo abajo, en «Adeudos».")
     except ErrorAlmacen as e:
         messages.error(request, str(e))
     return _volver(vale)
