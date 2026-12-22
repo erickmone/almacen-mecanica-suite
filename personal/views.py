@@ -12,6 +12,7 @@ from .roles import (
     ENCARGADO,
     PROFESOR,
     ROLES,
+    ROLES_HORARIO,
     ROLES_INCIDENCIAS,
     tiene_rol,
 )
@@ -95,8 +96,18 @@ def inicio(request):
             "Reporta problemas del taller, asígnalos y dales seguimiento hasta cerrarlos.",
             reverse("incidencias:tablero"),
         ))
+    modulos.append(_modulo(
+        "Horarios del taller",
+        (
+            "Clases de la semana, empalmes, horas de uso por nivel y cierre de periodos."
+            if tiene_rol(usuario, ENCARGADO)
+            else "Clases de la semana y horas de uso por nivel."
+            if tiene_rol(usuario, *ROLES_HORARIO)
+            else "Tus clases de la semana en el taller."
+        ),
+        reverse("horarios:semana"),
+    ))
     if tiene_rol(usuario, ENCARGADO):
-        modulos.append(_modulo("Horarios del taller", "Clases que usan el taller por nivel.", fase=5))
         modulos.append(_modulo("Checklists y mantenimiento", "Checklists de máquinas y relojes de mantenimiento por horas de uso.", fase=6))
         modulos.append(_modulo("Cortes de administrador", "Estadísticas y reportes.", fase=7))
 

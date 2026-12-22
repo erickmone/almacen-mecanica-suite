@@ -8,8 +8,8 @@ Al terminar una fase, el sistema queda usable.
 | 1. Base | Cuentas del personal con roles, panel del personal, catálogos de niveles, carreras, periodos, materias y profesores; el vale elige materia y profesor del catálogo | Hecha |
 | 2. Almacén e inventario | Pantalla del almacenista para preparar, entregar (asignando la máquina) y recibir; "Mis vales" para el alumno; existencias y movimientos | Hecha |
 | 3. Bot de avisos | Telegram: vale nuevo, resumen de las 20:00, destinatarios administrables; WhatsApp después | Hecha |
-| 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Hecha (en revisión) |
-| 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Pendiente |
+| 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Hecha |
+| 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Hecha (en revisión) |
 | 6. Máquinas y mantenimiento | Fichas, checklists de tornos, taladros fresadores y fresadoras, relojes por horas de uso, incidencia por punto en MAL | Pendiente |
 | 7. Cortes de administrador | Estadísticas, filtros por periodo, exportación a Excel y PDF | Pendiente |
 
@@ -42,6 +42,14 @@ Al terminar una fase, el sistema queda usable.
   fase no generan incidencias. Se avisa por Telegram solo de las de prioridad
   Alta. Pendiente: fotos, exportar a Excel (fase 7) e incidencias desde un
   checklist (fase 6).
+
+- 2026-12-21 (fase 5): los empalmes de profesor o de área avisan pero no impiden
+  guardar, porque dos grupos pueden compartir el taller. El grupo se escribe a
+  mano. Un periodo con material sin devolver se puede cerrar: los vales siguen
+  abiertos. El alumno puede pedir material aunque su materia no tenga clase ese
+  día. Solo el encargado cambia el horario; el profesor ve solo sus clases.
+  Pendiente para la fase 6: registrar si la clase se impartió y las horas
+  reales por máquina. Fuera por ahora: horario para alumnos.
 
 ## Preguntas abiertas
 

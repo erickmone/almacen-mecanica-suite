@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
+from horarios.servicios import agregar_clases
 from maquinas.models import Maquina
 from materiales.models import Material, SeccionMaterial
 from personal.roles import ALMACENISTA, ENCARGADO, tiene_rol
@@ -88,6 +89,7 @@ def cola(request):
         vales = vales.order_by(F("fecha_entrega_programada").asc(nulls_first=True), "fecha_solicitud")
 
     pagina = Paginator(vales, 50).get_page(request.GET.get("pagina"))
+    pagina.object_list = agregar_clases(pagina.object_list)
 
     return render(request, "almacen/cola.html", {
         "pestanas": pestanas,
@@ -122,6 +124,7 @@ def detalle_vale(request, pk):
         ),
         pk=pk,
     )
+    agregar_clases([vale])
     detalles = list(vale.detalles.select_related("material").order_by("id"))
     sugeridas, otras = _maquinas_para(vale) if vale.puede_entregarse else ([], [])
 

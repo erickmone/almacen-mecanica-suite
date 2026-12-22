@@ -1,0 +1,2 @@
+<div><label for="f_periodo">Periodo</label>
+    <select name="periodo" id="f_periodo"><option value="">Vigentes hoy</option>{% for p in periodos %}<option value="{{ p.pk }}" {% if periodo == p %}selected{% endif %}>{{ p }}{% if p.cerrado %} (cerrado){% endif %}</option>{% endfor %}</select></div>

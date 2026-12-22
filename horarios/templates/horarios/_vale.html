@@ -1,0 +1,1 @@
+<tr><td><a href="{% url 'almacen:vale' v.pk %}">{{ v.folio }}</a></td><td>{{ v.alumno.nombre }} {{ v.alumno.apellido_paterno }}<br><span class="nota-chica">{{ v.alumno.matricula }} · {{ v.alumno.grupo }}</span></td><td>{{ v.materia }}</td><td><span class="estado {{ v.estado|lower }}">{{ v.get_estado_display }}</span></td></tr>

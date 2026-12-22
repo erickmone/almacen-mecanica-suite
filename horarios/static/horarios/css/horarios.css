@@ -1,0 +1,37 @@
+.contenido { max-width: 1240px; }
+.enlace-boton { text-decoration: none; display: inline-block; }
+.subtitulo { font-size: 18px; margin: 24px 0 10px; }
+.sin-corte { white-space: nowrap; }
+.choque { color: #92400e; font-size: 12px; }
+.botones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
+.campo { min-width: 0; }
+.campo input[type=time] { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 10px; font: inherit; font-size: 15px; }
+.error-campo { color: #b91c1c; font-size: 13px; margin-top: 4px; }
+.casillas .campo > div { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.casillas .campo > div label { font-weight: 400; margin: 0; }
+
+/* Un color por nivel. La clave (BT, TSU...) siempre va también escrita. */
+.nivel-bt { --fondo: #dbeafe; --borde: #2563eb; }
+.nivel-tsu { --fondo: #fef3c7; --borde: #d97706; }
+.nivel-ing { --fondo: #ede9fe; --borde: #7c3aed; }
+.nivel-cc { --fondo: #d1fae5; --borde: #059669; }
+
+.leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #374151; margin-bottom: 10px; }
+.muestra { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: 3px; background: var(--fondo, #e5e7eb); border: 1px solid var(--borde, #6b7280); }
+
+.semana { --alto-hora: 74px; display: grid; grid-template-columns: 52px repeat(6, minmax(160px, 1fr)); min-width: 1020px; background: white; }
+.semana .cabeza { height: 38px; line-height: 38px; text-align: center; font-weight: 600; font-size: 14px; border-bottom: 1px solid #e5e7eb; }
+.semana .cuerpo { position: relative; height: calc(var(--horas) * var(--alto-hora)); }
+.columna-horas span { display: block; height: var(--alto-hora); padding: 3px 6px; text-align: right; font-size: 12px; color: #6b7280; }
+.dia .cuerpo { border-left: 1px solid #e5e7eb; background: repeating-linear-gradient(to bottom, #e5e7eb 0 1px, transparent 1px var(--alto-hora)); }
+.clase { position: absolute; overflow: hidden; padding: 4px 6px; font-size: 12px; line-height: 1.3; text-decoration: none; color: #1f2937; background: var(--fondo, #f3f4f6); border: 1px solid white; border-left: 4px solid var(--borde, #6b7280); border-radius: 6px; }
+.clase strong, .clase span { display: block; overflow-wrap: anywhere; }
+a.clase:hover, a.clase:focus { outline: 2px solid var(--borde, #6b7280); outline-offset: -2px; }
+
+.barra-uso { display: grid; grid-template-columns: minmax(110px, 230px) 1fr 110px; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; }
+.riel { display: block; height: 14px; border-radius: 999px; background: #f1f5f9; overflow: hidden; }
+.relleno { display: block; height: 100%; background: var(--borde, #6b7280); }
+.cifra { text-align: right; color: #4b5563; }
+.fila-total td { background: #f8fafc; }

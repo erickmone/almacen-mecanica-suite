@@ -34,6 +34,11 @@ urlpatterns = [
     ),
 
     path(
+        "horarios/",
+        include("horarios.urls"),
+    ),
+
+    path(
         "",
         include("portal.urls"),
     ),

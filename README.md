@@ -65,7 +65,7 @@ Al asignar un grupo, la cuenta queda habilitada para el panel.
 | Encargado de talleres | Todo: catálogos, usuarios, vales, inventario, máquinas, incidencias, destinatarios de avisos |
 | Almacenista | Atender vales, llevar el inventario, reportar y atender incidencias, cambiar el estado de las máquinas, consultar catálogos |
 | Acceso especial | Reportar y atender incidencias, consultar catálogos |
-| Profesor | Consultar periodos y materias |
+| Profesor | Consultar periodos y materias, y sus propias clases en el horario |
 
 ## Periodos y materias
 
@@ -76,7 +76,8 @@ cerrarlo con la acción "Cerrar periodos" en la lista de periodos) sus materias
 dejan de salir, pero se conservan para los reportes.
 
 Para el periodo nuevo: Periodos → Agregar, y en "Copiar materias de" elige el
-periodo anterior. Luego quita o agrega las materias que cambien.
+periodo anterior. También se copian sus clases del
+horario. Luego quita o agrega lo que cambie.
 
 Mientras no haya ninguna materia vigente, el alumno escribe la materia a mano
 para no bloquear los vales.
@@ -138,6 +139,25 @@ lista de registros, que se puede filtrar y buscar.
 
 Entran el almacenista, el encargado y quien tenga el rol **Acceso especial**. Los
 alumnos y los profesores no las ven.
+
+## Horarios del taller
+
+En **Panel → Horarios del taller** está la semana de lunes a sábado, con un
+color por nivel y filtros por periodo, nivel, área y profesor.
+
+- **Nueva clase**: elige materia, profesor, grupo, día, horas y áreas. Si la
+  clase se da varios días, usa «Guardar y agregar otra» y cambia solo el día.
+- **Empalmes**: si dos clases coinciden en hora y comparten profesor o área, se
+  guardan igual, pero salen marcadas con ⚠.
+- **Uso por nivel**: horas programadas por semana de cada nivel y horas en que
+  el taller está ocupado cada día.
+- **Periodos**: «Cerrar…» muestra las materias, las clases y los vales
+  pendientes antes de confirmar. No se borra nada y se puede reabrir.
+- En cada vale, el almacenista ve la hora y el grupo de la clase de ese día.
+
+El encargado cambia el horario; el almacenista y el acceso especial lo
+consultan. El profesor ve solo sus clases, si su cuenta está ligada a su nombre
+en Administración → Profesores.
 
 ## Pruebas
 

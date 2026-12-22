@@ -1,0 +1,39 @@
+{% extends "horarios/base.html" %}
+{% block titulo %}Uso del taller por nivel{% endblock %}
+{% block navegacion %}{% with seccion_activa="uso" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado">
+    <h1>Uso del taller por nivel</h1>
+    <p class="nota">Horas programadas por semana según el horario.</p>
+</section>
+<form method="get" class="filtros-form tarjeta secundaria">
+    {% include "horarios/_periodo.html" %}
+    <div><button type="submit" class="boton chico">Ver</button></div>
+</form>
+{% if uso.total %}
+<section class="tarjeta">
+    <h2>Horas por semana</h2>
+    {% for n in uso.niveles %}
+    <div class="barra-uso">
+        <span>{{ n.nivel }}</span>
+        <span class="riel"><span class="relleno nivel-{{ n.nivel.clave|lower }}" style="width: {{ n.porcentaje }}%"></span></span>
+        <span class="cifra">{{ n.total|floatformat }} h ({{ n.porcentaje }}%)</span>
+    </div>
+    {% endfor %}
+</section>
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Nivel</th>{% for d in dias %}<th>{{ d }}</th>{% endfor %}<th>Semana</th></tr></thead>
+    <tbody>
+    {% for n in uso.niveles %}
+    <tr><td>{{ n.nivel }}</td>{% for h in n.por_dia %}<td>{% if h %}{{ h|floatformat }} h{% else %}—{% endif %}</td>{% endfor %}<td><strong>{{ n.total|floatformat }} h</strong></td></tr>
+    {% endfor %}
+    <tr class="fila-total"><td><strong>Taller ocupado</strong></td>{% for h in uso.ocupado_por_dia %}<td>{% if h %}{{ h|floatformat }} h{% else %}—{% endif %}</td>{% endfor %}<td><strong>{{ uso.ocupado_total|floatformat }} h</strong></td></tr>
+    </tbody>
+</table>
+</div>
+<p class="nota">«Taller ocupado» cuenta una sola vez las horas en que hay varias clases al mismo tiempo, por eso puede ser menor que la suma de los niveles ({{ uso.total|floatformat }} h).</p>
+{% else %}
+<p class="vacio">No hay clases {% if periodo %}en este periodo{% else %}en los periodos vigentes{% endif %}.</p>
+{% endif %}
+{% endblock %}

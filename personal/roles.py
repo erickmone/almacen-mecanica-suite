@@ -15,6 +15,10 @@ ROLES = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL, PROFESOR]
 # Quiénes ven, crean y dan seguimiento a las incidencias.
 ROLES_INCIDENCIAS = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL]
 
+# Quiénes consultan el horario completo. El profesor solo ve sus clases y
+# solo el encargado lo cambia.
+ROLES_HORARIO = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL]
+
 
 def _todos(app, *modelos):
     return [

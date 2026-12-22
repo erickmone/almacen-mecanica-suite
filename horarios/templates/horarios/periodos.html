@@ -1,0 +1,35 @@
+{% extends "horarios/base.html" %}
+{% block titulo %}Periodos{% endblock %}
+{% block navegacion %}{% with seccion_activa="periodos" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado fila">
+    <div>
+        <h1>Periodos</h1>
+        <p class="nota">Para empezar un semestre, cuatrimestre o curso, agrega el periodo y en «Copiar materias de» elige el anterior: se copian sus materias y sus clases.</p>
+    </div>
+    <a class="boton chico enlace-boton" href="{% url 'admin:catalogos_periodo_add' %}">Nuevo periodo</a>
+</section>
+{% if periodos %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Periodo</th><th>Fechas</th><th>Materias</th><th>Clases</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for p in periodos %}
+    <tr>
+        <td><a href="{% url 'admin:catalogos_periodo_change' p.pk %}">{{ p }}</a></td>
+        <td>{{ p.fecha_inicio|date:"d/m/Y" }} al {{ p.fecha_fin|date:"d/m/Y" }}</td>
+        <td>{{ p.total_materias }}</td>
+        <td><a href="{% url 'horarios:semana' %}?periodo={{ p.pk }}">{{ p.total_clases }}</a></td>
+        <td>{% if p.cerrado %}<span class="estado">Cerrado</span>{% elif p.vigente %}<span class="estado hoy">Vigente</span>{% else %}<span class="estado pendiente">Fuera de fechas</span>{% endif %}</td>
+        <td>{% if p.cerrado %}
+            <form method="post" action="{% url 'horarios:reabrir_periodo' p.pk %}">{% csrf_token %}<button type="submit" class="boton chico secundario">Reabrir</button></form>
+            {% else %}<a class="boton chico enlace-boton" href="{% url 'horarios:cerrar_periodo' p.pk %}">Cerrar…</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="vacio">Todavía no hay periodos.</p>
+{% endif %}
+{% endblock %}

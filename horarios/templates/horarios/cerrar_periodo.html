@@ -1,0 +1,41 @@
+{% extends "horarios/base.html" %}
+{% block titulo %}Cerrar periodo{% endblock %}
+{% block navegacion %}{% with seccion_activa="periodos" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado">
+    <h1>Cerrar {{ periodo }}</h1>
+    <p class="nota">Del {{ periodo.fecha_inicio|date:"d/m/Y" }} al {{ periodo.fecha_fin|date:"d/m/Y" }}. Al cerrarlo, sus materias dejan de salir en el vale y sus clases salen del horario. No se borra nada y puedes reabrirlo.</p>
+</section>
+<section class="resumen">
+    <div class="dato"><strong>{{ materias|length }}</strong><span>materias</span></div>
+    <div class="dato"><strong>{{ total_clases }}</strong><span>clases en el horario</span></div>
+    <div class="dato {% if sin_devolver %}alerta{% endif %}"><strong>{{ sin_devolver|length }}</strong><span>vales con material sin devolver</span></div>
+    <div class="dato"><strong>{{ sin_entregar|length }}</strong><span>vales por entregar</span></div>
+</section>
+{% if sin_devolver or sin_entregar %}
+<p class="aviso">Puedes cerrar el periodo de todos modos. Estos vales siguen abiertos en el almacén hasta que se atiendan.</p>
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Folio</th><th>Alumno</th><th>Materia</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for v in sin_devolver %}{% include "horarios/_vale.html" %}{% endfor %}
+    {% for v in sin_entregar %}{% include "horarios/_vale.html" %}{% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+{% if materias %}
+<h2 class="subtitulo">Materias y clases</h2>
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Materia</th><th>Clases</th></tr></thead>
+    <tbody>{% for m in materias %}<tr><td>{{ m.nombre }}</td><td>{% for c in m.clases.all %}{{ c.get_dia_display }} {{ c.horario }}{% if c.grupo %} · {{ c.grupo }}{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+<form method="post" class="botones">
+    {% csrf_token %}
+    <button type="submit" class="boton chico peligro">Cerrar periodo</button>
+    <a class="boton chico secundario enlace-boton" href="{% url 'horarios:periodos' %}">Volver sin cerrar</a>
+</form>
+{% endblock %}

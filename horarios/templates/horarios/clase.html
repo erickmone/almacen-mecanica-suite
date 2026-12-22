@@ -1,0 +1,39 @@
+{% extends "horarios/base.html" %}
+{% block titulo %}{% if clase %}Cambiar clase{% else %}Nueva clase{% endif %}{% endblock %}
+{% block navegacion %}{% if clase %}{{ block.super }}{% else %}{% with seccion_activa="nueva" %}{{ block.super }}{% endwith %}{% endif %}{% endblock %}
+{% block contenido %}
+<section class="tarjeta">
+    <h1>{% if clase %}Cambiar clase{% else %}Nueva clase{% endif %}</h1>
+    <p class="nota">El periodo y el nivel salen de la materia. Si la clase se da varios días, registra una por día{% if not clase %} con «Guardar y agregar otra»{% endif %}.</p>
+    {% if sin_materias %}
+    <p class="aviso">No hay materias en periodos abiertos. Primero <a href="{% url 'admin:catalogos_periodo_add' %}">da de alta el periodo y sus materias</a>.</p>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+        <div class="campos">
+            {% include "incidencias/_campo.html" with campo=form.materia %}
+            {% include "incidencias/_campo.html" with campo=form.profesor %}
+            {% include "incidencias/_campo.html" with campo=form.grupo %}
+            {% include "incidencias/_campo.html" with campo=form.dia %}
+            {% include "incidencias/_campo.html" with campo=form.hora_inicio %}
+            {% include "incidencias/_campo.html" with campo=form.hora_fin %}
+        </div>
+        <div class="casillas">{% include "incidencias/_campo.html" with campo=form.areas %}</div>
+        <div class="botones">
+            <button type="submit" class="boton chico">Guardar</button>
+            {% if not clase %}<button type="submit" name="otra" value="1" class="boton chico secundario">Guardar y agregar otra</button>{% endif %}
+        </div>
+    </form>
+</section>
+{% if clase %}
+<section class="tarjeta secundaria">
+    <h2>Quitar del horario</h2>
+    <p class="nota">Úsalo si la clase se registró por error o ya no se da. Los vales no cambian.</p>
+    <form method="post" action="{% url 'horarios:quitar' clase.pk %}" onsubmit="return confirm('¿Quitar esta clase del horario?')">
+        {% csrf_token %}
+        <button type="submit" class="boton peligro chico">Quitar clase</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

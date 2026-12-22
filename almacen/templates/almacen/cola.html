@@ -51,6 +51,7 @@
                 {{ vale.fecha_entrega_programada|date:"D d/m"|default:"—" }}
                 {% if vale.atrasado %}<span class="estado atrasado">Atrasado</span>
                 {% elif vale.fecha_entrega_programada == hoy %}<span class="estado hoy">Hoy</span>{% endif %}
+                {% for c in vale.clases_del_dia %}<br><span class="nota-chica">Clase {{ c.horario }}{% if c.grupo %} · {{ c.grupo }}{% endif %}</span>{% endfor %}
             </td>
             {% endif %}
         </tr>

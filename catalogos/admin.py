@@ -2,6 +2,8 @@ from django import forms
 from django.contrib import admin, messages
 from django.db import transaction
 
+from horarios.models import Clase
+
 from .models import Carrera, Materia, Nivel, Periodo, Profesor
 
 
@@ -30,7 +32,7 @@ class PeriodoForm(forms.ModelForm):
         label="Copiar materias de",
         help_text=(
             "Opcional. Al crear el periodo nuevo se copian las materias "
-            "activas (con sus profesores) del periodo que elijas. "
+            "activas (con sus profesores y sus clases del horario) del periodo que elijas. "
             "Después puedes quitar o agregar las que cambien."
         ),
     )
@@ -87,9 +89,11 @@ class PeriodoAdmin(admin.ModelAdmin):
             return
         destino = form.instance
         copiadas = copiar_materias(origen, destino)
+        clases = Clase.objects.filter(materia__periodo=destino).count()
         self.message_user(
             request,
-            f"Se copiaron {copiadas} materias de «{origen}».",
+            f"Se copiaron {copiadas} materias de «{origen}» "
+            f"con {clases} clases del horario.",
             messages.SUCCESS,
         )
 
@@ -106,10 +110,13 @@ class PeriodoAdmin(admin.ModelAdmin):
 
 @transaction.atomic
 def copiar_materias(origen, destino):
-    """Copia las materias activas de un periodo a otro. Devuelve cuántas copió."""
+    """Copia las materias activas de un periodo a otro, con su horario.
+
+    Devuelve cuántas materias copió. Las que ya existen en el destino no se tocan.
+    """
     existentes = set(destino.materias.values_list("nombre", flat=True))
     copiadas = 0
-    for materia in origen.materias.filter(activa=True).prefetch_related("profesores"):
+    for materia in origen.materias.filter(activa=True).prefetch_related("profesores", "clases"):
         if materia.nombre in existentes:
             continue
         nueva = Materia.objects.create(
@@ -119,6 +126,18 @@ def copiar_materias(origen, destino):
             usa_taller=materia.usa_taller,
         )
         nueva.profesores.set(materia.profesores.all())
+        Clase.objects.bulk_create(
+            Clase(
+                materia=nueva,
+                profesor_id=clase.profesor_id,
+                grupo=clase.grupo,
+                dia=clase.dia,
+                hora_inicio=clase.hora_inicio,
+                hora_fin=clase.hora_fin,
+                areas=clase.areas,
+            )
+            for clase in materia.clases.all()
+        )
         copiadas += 1
     return copiadas
 

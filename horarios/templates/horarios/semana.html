@@ -1,0 +1,84 @@
+{% extends "horarios/base.html" %}
+{% block titulo %}Horario del taller{% endblock %}
+{% block navegacion %}{% with seccion_activa="semana" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado fila">
+    <div>
+        <h1>{% if ve_todo %}Horario del taller{% else %}Mis clases en el taller{% endif %}</h1>
+        <p class="nota">{% if periodo %}{{ periodo }}, del {{ periodo.fecha_inicio|date:"d/m/Y" }} al {{ periodo.fecha_fin|date:"d/m/Y" }}{% if periodo.cerrado %} (cerrado){% endif %}{% else %}Periodos vigentes hoy{% endif %}</p>
+    </div>
+    {% if puede_editar %}<a class="boton chico enlace-boton" href="{% url 'horarios:nueva' %}">Nueva clase</a>{% endif %}
+</section>
+
+{% if sin_ligar %}
+<p class="aviso">Tu cuenta todavía no está ligada a un profesor del catálogo. Pide al encargado de talleres que la elija en Administración → Profesores.</p>
+{% endif %}
+
+<form method="get" class="filtros-form tarjeta secundaria">
+    {% include "horarios/_periodo.html" %}
+    <div><label for="f_nivel">Nivel</label>
+        <select name="nivel" id="f_nivel"><option value="">Todos</option>{% for n in niveles %}<option value="{{ n.pk }}" {% if filtros.nivel == n.pk %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+    <div><label for="f_area">Área</label>
+        <select name="area" id="f_area"><option value="">Todas</option>{% for v, t in areas %}<option value="{{ v }}" {% if filtros.area == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    {% if ve_todo %}
+    <div><label for="f_profesor">Profesor</label>
+        <select name="profesor" id="f_profesor"><option value="">Todos</option>{% for p in profesores %}<option value="{{ p.pk }}" {% if filtros.profesor == p.pk %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    {% endif %}
+    <div><button type="submit" class="boton chico">Filtrar</button>{% if hay_filtros %} <a href="{% url 'horarios:semana' %}">Quitar filtros</a>{% endif %}</div>
+</form>
+
+{% if con_empalme %}
+<p class="aviso">{{ con_empalme }} clase{{ con_empalme|pluralize }} con empalme de profesor o de área. {% if con_empalme == 1 %}Está marcada{% else %}Están marcadas{% endif %} con ⚠ y el detalle viene en la lista de abajo.</p>
+{% endif %}
+
+{% if cuadricula %}
+<ul class="leyenda">
+    {% for n in niveles %}<li><span class="muestra nivel-{{ n.clave|lower }}"></span>{{ n.clave }}: {{ n }}</li>{% endfor %}
+</ul>
+<div class="tabla-envoltura">
+<div class="semana" style="--horas: {{ cuadricula.total_horas }}">
+    <div class="columna-horas">
+        <div class="cabeza"></div>
+        <div class="cuerpo">{% for h in cuadricula.horas %}<span>{{ h }}</span>{% endfor %}</div>
+    </div>
+    {% for d in cuadricula.dias %}
+    <div class="dia">
+        <div class="cabeza">{{ d.nombre }}</div>
+        <div class="cuerpo">
+            {% for b in d.bloques %}{% with c=b.clase %}
+            <{% if editable %}a href="{% url 'horarios:editar' c.pk %}"{% else %}div{% endif %} class="clase nivel-{{ c.nivel.clave|lower }}" style="{{ b.estilo }}" title="{{ c }}. {{ c.profesor }}. {{ c.areas_texto }}">
+                <strong>{% if c.choques %}⚠ {% endif %}{{ c.materia.nombre }}</strong>
+                <span>{{ c.nivel.clave }}{% if c.grupo %} · {{ c.grupo }}{% endif %}</span>
+                <span>{{ c.horario }}</span>
+                <span>{{ c.profesor }}</span>
+            </{% if editable %}a{% else %}div{% endif %}>
+            {% endwith %}{% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+</div>
+
+<h2 class="subtitulo">Lista de clases</h2>
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Día</th><th>Hora</th><th>Materia</th><th>Grupo</th><th>Profesor</th><th>Áreas</th>{% if editable %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for c in clases %}
+    <tr>
+        <td>{{ c.get_dia_display }}</td>
+        <td class="sin-corte">{{ c.horario }}</td>
+        <td>{{ c.materia }}{% for choque in c.choques %}<br><span class="choque">⚠ Se empalma con {{ choque }}</span>{% endfor %}</td>
+        <td>{{ c.grupo|default:"—" }}</td>
+        <td>{{ c.profesor }}</td>
+        <td>{{ c.areas_texto }}</td>
+        {% if editable %}<td><a href="{% url 'horarios:editar' c.pk %}">Cambiar</a></td>{% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% elif not sin_ligar %}
+<p class="vacio">{% if hay_filtros %}Ninguna clase coincide con el filtro.{% else %}No hay clases en los periodos vigentes.{% if puede_editar %} Agrega la primera con «Nueva clase», o elige arriba un periodo que aún no empieza.{% endif %}{% endif %}</p>
+{% endif %}
+{% endblock %}
