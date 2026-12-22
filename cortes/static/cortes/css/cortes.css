@@ -1,0 +1,23 @@
+.contenido { max-width: 1160px; }
+/* Son muchas pestañas: que ninguna quede escondida. */
+.pestanas-almacen { flex-wrap: wrap; }
+.enlace-boton { text-decoration: none; display: inline-block; }
+.acciones-corte { display: flex; gap: 10px; flex-wrap: wrap; }
+.subtitulo { font-size: 18px; margin: 24px 0 10px; }
+.bloque .tabla-envoltura { border-radius: 14px; border: 1px solid #e5e7eb; }
+.alcance { font-size: 14px; margin-bottom: 14px; color: #374151; }
+
+/* Las fechas solo se escriben con «Otras fechas»; el periodo ya trae su nivel. */
+.filtros-form:not(:has(#f_rango option[value=fechas]:checked)) .solo-fechas { display: none; }
+.filtros-form:has(#f_rango option[value^=periodo]:checked) .sin-periodo { display: none; }
+.filtros-form select { max-width: 190px; }
+
+.cortes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.corte { display: block; padding: 18px; background: white; border: 1px solid #e5e7eb; border-radius: 14px; color: inherit; text-decoration: none; }
+.corte:hover, .corte:focus { border-color: #0f766e; }
+.corte h2 { font-size: 17px; margin-bottom: 4px; }
+.corte dl { margin: 12px 0 0; }
+.corte dl div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid #f1f5f9; font-size: 14px; }
+.corte dt { color: #4b5563; }
+.corte dd { font-weight: 700; text-align: right; }
+.corte dl + .nota-chica { margin-top: 8px; }

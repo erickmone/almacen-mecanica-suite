@@ -1,0 +1,41 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: letter; margin: 11mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; color: #1f2937; background: #e5e7eb; }
+main { max-width: 1020px; margin: 20px auto; padding: 32px; background: white; }
+h1 { font-size: 20px; }
+h2 { font-size: 14px; margin: 18px 0 6px; }
+a { color: inherit; text-decoration: none; }
+.marca { color: #0f766e; font-weight: 700; }
+.nota { color: #4b5563; margin: 4px 0 8px; }
+.vacio { color: #4b5563; padding: 6px 0; }
+
+.ayuda-imprimir { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 14px 20px; background: #0f766e; color: white; font-size: 14px; }
+.ayuda-imprimir button { padding: 9px 14px; border: 0; border-radius: 10px; background: white; color: #0f766e; font: inherit; font-weight: 600; cursor: pointer; }
+
+.hoja + .hoja { break-before: page; margin-top: 40px; }
+.cifras { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 12px 0; }
+.cifras dt { color: #4b5563; }
+.cifras dd { font-size: 17px; font-weight: 700; }
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th, .tabla td { padding: 5px 7px; border: 1px solid #d1d5db; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.tabla th { font-size: 11px; background: #f1f5f9; overflow-wrap: normal; }
+.tabla thead { display: table-header-group; }
+.tabla tr { break-inside: avoid; }
+h2, h2 + .nota { break-after: avoid; }
+
+.datos-hoja { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin: 12px 0; }
+.datos-hoja dt { display: inline; color: #4b5563; }
+.datos-hoja dd { display: inline; font-weight: 600; }
+.checklist th, .checklist td { padding: 1px 6px; font-size: 11px; }
+.checklist .texto { width: 46%; }
+.tabla .marca-x { width: 48px; text-align: center; }
+.tabla .parte { background: #f8fafc; text-align: left; }
+.firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 44px; text-align: center; break-inside: avoid; }
+.firmas div { border-top: 1px solid #1f2937; padding-top: 6px; }
+
+@media print {
+    body { background: white; }
+    main { max-width: none; margin: 0; padding: 1px; }
+    .ayuda-imprimir { display: none; }
+    .hoja + .hoja { margin-top: 0; }
+}

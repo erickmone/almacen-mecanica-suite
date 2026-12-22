@@ -28,6 +28,10 @@ ROLES_MARCAR_CLASE = [ENCARGADO, ALMACENISTA]
 ROLES_MAQUINAS = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL]
 ROLES_MANTENIMIENTO = [ENCARGADO, ALMACENISTA]
 
+# Quiénes entran a los cortes. El encargado ve todos los reportes; el
+# almacenista, solo los de su operación (ver ``cortes.reportes``).
+ROLES_CORTES = [ENCARGADO, ALMACENISTA]
+
 
 def _todos(app, *modelos):
     return [

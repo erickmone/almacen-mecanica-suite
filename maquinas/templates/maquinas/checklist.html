@@ -4,7 +4,13 @@
 {% block contenido %}
 <p class="nota"><a href="{% url 'maquinas:ficha' revision.maquina_id %}">← Volver a {{ revision.maquina }}</a></p>
 <section class="tarjeta">
-    <h1>Revisión de {{ revision.maquina }}</h1>
+    <div class="fila">
+        <h1>Revisión de {{ revision.maquina }}</h1>
+        <div class="fila">
+            <a class="boton chico enlace-boton" href="{% url 'maquinas:checklist_excel' revision.pk %}">Bajar en Excel</a>
+            <a class="boton chico secundario enlace-boton" href="{% url 'maquinas:checklist_imprimir' revision.pk %}" target="_blank">Imprimir o PDF</a>
+        </div>
+    </div>
     <p class="nota">{{ respuestas|length }} puntos revisados, {% if malos %}<strong class="malo">{{ malos }} en MAL</strong>{% else %}todos BIEN{% endif %}.</p>
     <dl class="datos">
         <div><dt>Fecha de revisión</dt><dd>{{ revision.fecha|date:"d/m/Y" }}</dd></div>

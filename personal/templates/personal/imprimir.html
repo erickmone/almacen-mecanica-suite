@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Imprimir{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'personal/css/tablas.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'personal/css/imprimir.css' %}?v=1">
+    {% block estilos %}{% endblock %}
+</head>
+<body>
+    <div class="ayuda-imprimir">
+        <button type="button" id="imprimir">Imprimir o guardar como PDF</button>
+        <span>Para el PDF, elige «Guardar como PDF» en la lista de impresoras.</span>
+    </div>
+    <main>{% block contenido %}{% endblock %}</main>
+    <script>document.getElementById("imprimir").addEventListener("click", () => window.print());</script>
+</body>
+</html>

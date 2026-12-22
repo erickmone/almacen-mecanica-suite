@@ -12,6 +12,7 @@ from .roles import (
     ENCARGADO,
     PROFESOR,
     ROLES,
+    ROLES_CORTES,
     ROLES_HORARIO,
     ROLES_INCIDENCIAS,
     ROLES_MAQUINAS,
@@ -110,8 +111,16 @@ def inicio(request):
         ),
         reverse("horarios:semana"),
     ))
-    if tiene_rol(usuario, ENCARGADO):
-        modulos.append(_modulo("Cortes de administrador", "Estadísticas y reportes.", fase=7))
+    if tiene_rol(usuario, *ROLES_CORTES):
+        modulos.append(_modulo(
+            "Cortes",
+            (
+                "Estadísticas del taller por fechas, nivel y área, con exportación a Excel y PDF."
+                if tiene_rol(usuario, ENCARGADO)
+                else "Material que no alcanzó, gasto de consumibles y adeudos, con exportación a Excel y PDF."
+            ),
+            reverse("cortes:tablero"),
+        ))
 
     resumen = {
         "vales_pendientes": Vale.objects.filter(estado=Vale.Estado.PENDIENTE).count(),

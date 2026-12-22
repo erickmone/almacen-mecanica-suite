@@ -1,0 +1,21 @@
+{# Las tablas de un reporte; sirve para la pantalla y para la hoja impresa. #}
+{% for tabla in reporte.tablas %}
+<section class="bloque">
+<h2 class="subtitulo">{{ tabla.titulo }}</h2>
+{% if tabla.nota %}<p class="nota">{{ tabla.nota }}</p>{% endif %}
+{% if tabla.filas %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr>{% for c in tabla.columnas %}<th {% if c.numerica %}class="numerica"{% endif %}>{{ c.titulo }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for renglon in tabla.renglones %}
+    <tr>{% for c in renglon %}<td {% if c.columna.numerica %}class="numerica{% if c.calor %} calor{% endif %}"{% elif c.columna.tipo == "fecha" %}class="fecha"{% endif %}{% if c.calor %} style="--calor: {{ c.calor }}%"{% endif %}>{% if c.ancho %}<span class="con-barra"><span class="riel"><span class="relleno" style="width: {{ c.ancho }}%"></span></span><span>{{ c.texto }}</span></span>{% elif c.url %}<a href="{{ c.url }}">{{ c.texto }}</a>{% else %}{{ c.texto }}{% endif %}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="vacio">{{ tabla.vacio }}</p>
+{% endif %}
+</section>
+{% endfor %}

@@ -11,7 +11,7 @@ Al terminar una fase, el sistema queda usable.
 | 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Hecha |
 | 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Hecha |
 | 6. Máquinas y mantenimiento | Fichas, checklists de tornos, taladros fresadores y fresadoras, relojes por horas de uso, incidencia por punto en MAL | Hecha |
-| 7. Cortes de administrador | Estadísticas, filtros por periodo, exportación a Excel y PDF | Pendiente |
+| 7. Cortes de administrador | Estadísticas, filtros por periodo, exportación a Excel y PDF | Hecha |
 
 ## Decisiones tomadas
 
@@ -68,6 +68,15 @@ Al terminar una fase, el sistema queda usable.
   dio, salvo las marcadas. Los relojes van por horas, por días o por lo que
   ocurra primero, y empiezan vacíos: los intervalos los pone el encargado.
   Pendiente: fotos.
+
+- 2026-12-21 (fase 7): el encargado ve los 9 reportes; el almacenista solo
+  demanda, consumibles y adeudos; profesores y acceso especial no entran. Un
+  corte se calcula al abrirlo: si se corrige un dato, cambia, y el Excel bajado
+  queda como constancia. El nivel aplica a vales y horarios; máquinas,
+  inventario e incidencias salen completos. Los días fuera de servicio se
+  cuentan desde que se instala esta fase. El PDF se hace desde la impresión del
+  navegador. Pendiente: envío automático del corte, fotos y cortes para
+  profesores.
 
 ## Preguntas abiertas
 

@@ -44,6 +44,11 @@ urlpatterns = [
     ),
 
     path(
+        "cortes/",
+        include("cortes.urls"),
+    ),
+
+    path(
         "",
         include("portal.urls"),
     ),

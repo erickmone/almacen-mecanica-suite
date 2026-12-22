@@ -4,7 +4,8 @@ Las pantallas y el almacén llaman a estas funciones; así toda hora anotada
 mueve los relojes y todo punto en MAL llega a las incidencias.
 """
 
-from datetime import datetime, time
+from collections import defaultdict
+from datetime import datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.db import transaction
@@ -16,6 +17,7 @@ from incidencias import servicios as incidencias
 from incidencias.models import Incidencia
 
 from .models import (
+    CambioEstado,
     Checklist,
     Mantenimiento,
     Maquina,
@@ -303,6 +305,27 @@ def cambiar_estado(maquina, estado):
         raise ErrorMaquina("Elige un estado de la lista.")
     maquina.estado = estado
     maquina.save(update_fields=["estado"])
+
+
+def dias_por_estado(desde, hasta):
+    """{pk de la máquina: {estado: días que pasó en él}} entre dos fechas."""
+    inicio = timezone.make_aware(datetime.combine(desde, time.min))
+    fin = min(
+        timezone.make_aware(datetime.combine(hasta + timedelta(days=1), time.min)),
+        timezone.now(),
+    )
+    cambios = defaultdict(list)
+    for cambio in CambioEstado.objects.all():
+        cambios[cambio.maquina_id].append(cambio)
+    dias = {}
+    for maquina, lista in cambios.items():
+        suma = dias[maquina] = defaultdict(float)
+        finales = [c.desde for c in lista[1:]] + [fin]
+        for cambio, termina in zip(lista, finales):
+            segundos = (min(termina, fin) - max(cambio.desde, inicio)).total_seconds()
+            if segundos > 0:
+                suma[cambio.estado] += segundos / 86400
+    return dias
 
 
 # =================================================================

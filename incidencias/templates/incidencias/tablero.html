@@ -50,7 +50,7 @@
         <select name="prioridad" id="f_prioridad"><option value="">Todas</option>{% for v, t in prioridades %}<option value="{{ v }}" {% if filtros.prioridad == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
     <div><label for="f_asignado">Asignado a</label>
         <select name="asignado" id="f_asignado"><option value="">Todos</option><option value="nadie" {% if filtros.asignado == "nadie" %}selected{% endif %}>Sin asignar</option>{% for r in por_responsable %}<option value="{{ r.pk }}" {% if filtros.asignado == r.pk|stringformat:"d" %}selected{% endif %}>{{ r.nombre }}</option>{% endfor %}</select></div>
-    <div><button type="submit" class="boton chico">Filtrar</button>{% if hay_filtros %} <a href="{% url 'incidencias:tablero' %}">Quitar filtros</a>{% endif %}</div>
+    <div><button type="submit" class="boton chico">Filtrar</button> <a class="boton chico secundario enlace-boton" href="{% url 'incidencias:excel' %}?{{ consulta }}">Bajar en Excel</a>{% if hay_filtros %} <a href="{% url 'incidencias:tablero' %}">Quitar filtros</a>{% endif %}</div>
 </form>
 
 {% if pagina.object_list %}

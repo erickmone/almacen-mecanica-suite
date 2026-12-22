@@ -1,15 +1,20 @@
 from functools import wraps
+from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from personal.roles import ALMACENISTA, ENCARGADO, ROLES_INCIDENCIAS, tiene_rol
+from personal.tablas import respuesta_excel
 
 from . import servicios
+from .exportar import libro_de_incidencias
 from .forms import NuevaIncidenciaForm, SeguimientoForm
 from .models import Incidencia
 from .servicios import ErrorIncidencia, nombre_usuario
@@ -77,8 +82,8 @@ def _por_responsable():
     ]
 
 
-@solo_incidencias
-def tablero(request):
+def _filtrar(request):
+    """Las incidencias que coinciden con el filtro de la lista, y el filtro."""
     q = request.GET.get("q", "").strip()
     estado = request.GET.get("estado", "")
     prioridad = request.GET.get("prioridad", "")
@@ -100,7 +105,12 @@ def tablero(request):
         lista = lista.filter(asignado_a__isnull=True)
     elif asignado.isdecimal():
         lista = lista.filter(asignado_a_id=int(asignado))
+    return lista, {"q": q, "estado": estado, "prioridad": prioridad, "asignado": asignado}
 
+
+@solo_incidencias
+def tablero(request):
+    lista, filtros = _filtrar(request)
     por_responsable = _por_responsable()
 
     return render(request, "incidencias/tablero.html", {
@@ -111,11 +121,31 @@ def tablero(request):
         "pagina": Paginator(lista, 50).get_page(request.GET.get("pagina")),
         "estados": Incidencia.Estado.choices,
         "prioridades": Incidencia.Prioridad.choices,
-        "filtros": {
-            "q": q, "estado": estado, "prioridad": prioridad, "asignado": asignado,
-        },
-        "hay_filtros": any((q, estado, prioridad, asignado)),
+        "filtros": filtros,
+        "consulta": urlencode(filtros),
+        "hay_filtros": any(filtros.values()),
     })
+
+
+@solo_incidencias
+def excel(request):
+    """La misma lista de la pantalla, completa y con sus filtros."""
+    lista, filtros = _filtrar(request)
+    textos = []
+    if filtros["q"]:
+        textos.append(f"Busca: {filtros['q']}")
+    if filtros["estado"] in Incidencia.Estado.values:
+        textos.append(f"Estado: {Incidencia.Estado(filtros['estado']).label}")
+    if filtros["prioridad"] in Incidencia.Prioridad.values:
+        textos.append(f"Prioridad: {Incidencia.Prioridad(filtros['prioridad']).label}")
+    if filtros["asignado"] == "nadie":
+        textos.append("Sin asignar")
+    elif filtros["asignado"].isdecimal():
+        persona = get_user_model().objects.filter(pk=int(filtros["asignado"])).first()
+        textos.append(f"Asignado a: {nombre_usuario(persona) if persona else '—'}")
+    return respuesta_excel(
+        libro_de_incidencias(lista, textos), f"incidencias_{timezone.localdate():%Y-%m-%d}",
+    )
 
 
 # =================================================================

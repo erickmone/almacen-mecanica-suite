@@ -1,0 +1,11 @@
+/* Tablas de personal/tablas.py: en pantalla y en la hoja para imprimir. */
+.tabla .numerica { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla th.numerica { white-space: normal; }
+.tabla .fecha, .tabla td a { white-space: nowrap; }
+.con-barra { display: grid; grid-template-columns: minmax(60px, 1fr) auto; gap: 10px; align-items: center; }
+.con-barra > span:last-child { min-width: 46px; }
+.con-barra .riel { display: block; height: 10px; border-radius: 0 4px 4px 0; background: #f1f5f9; overflow: hidden; }
+.con-barra .relleno { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #0f766e; }
+/* Más oscuro = más ocupado. Llega al 60 % para que el número siempre se lea. */
+.tabla td.calor { background: color-mix(in srgb, #0f766e var(--calor), white); border: 2px solid white; }
+.con-barra .riel, .con-barra .relleno, .tabla td.calor { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

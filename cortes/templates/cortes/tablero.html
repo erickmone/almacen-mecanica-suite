@@ -1,0 +1,25 @@
+{% extends "cortes/base.html" %}
+{% block titulo %}Cortes{% endblock %}
+{% block contenido %}
+<section class="encabezado fila">
+    <div>
+        <h1>Cortes</h1>
+        <p class="nota">{{ filtro.texto }}. Las cifras se calculan al abrir la página.</p>
+    </div>
+    <div class="acciones-corte">
+        <a class="boton chico enlace-boton" href="{% url 'cortes:excel' %}?{{ filtro.consulta }}">Bajar todo en Excel</a>
+        <a class="boton chico secundario enlace-boton" href="{% url 'cortes:imprimir' %}?{{ filtro.consulta }}" target="_blank">Imprimir o PDF</a>
+    </div>
+</section>
+{% include "cortes/_filtros.html" %}
+<div class="cortes">
+    {% for r in reportes %}
+    <a class="corte" href="{% url 'cortes:reporte' r.clave %}?{{ filtro.consulta }}">
+        <h2>{{ r.titulo }}</h2>
+        <p class="nota-chica">{{ r.pregunta }}</p>
+        <dl>{% for etiqueta, valor in r.cifras_texto %}<div><dt>{{ etiqueta }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+        {% if r.filtros_ignorados %}<p class="nota-chica">No cambia con el filtro de {{ r.filtros_ignorados|join:" ni de " }}.</p>{% endif %}
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

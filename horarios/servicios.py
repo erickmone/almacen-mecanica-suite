@@ -170,35 +170,57 @@ def marcar_sesion(clase, fecha, impartida, usuario, motivo=""):
     anular_por_clase(clase, fecha, anular=not impartida)
 
 
-def impartidas_en_semana(lunes, periodo=None, hoy=None):
-    """Horas programadas, no impartidas e impartidas de cada nivel esa semana.
+def sesiones_en_rango(desde, hasta, periodo=None, nivel=None, hoy=None):
+    """Clases del taller que tocaron entre dos fechas: (clase, fecha, no_dada).
 
+    ``no_dada`` es el registro de la clase que no se impartió, o None si se dio.
     Solo cuentan los días que ya llegaron y las clases que usan el taller.
     """
-    hoy = hoy or timezone.localdate()
+    hasta = min(hasta, hoy or timezone.localdate())
     clases = Clase.objects.con_datos().filter(materia__activa=True)
     if periodo:
         clases = clases.filter(materia__periodo=periodo)
-    no_dadas = set(
-        SesionClase.objects.filter(
-            fecha__range=(lunes, lunes + timedelta(days=6)), impartida=False,
-        ).values_list("clase", flat=True)
-    )
-    por_nivel = {}
+    elif nivel:
+        clases = clases.filter(materia__periodo__nivel=nivel)
+    no_dadas = {
+        (s.clase_id, s.fecha): s
+        for s in SesionClase.objects.filter(fecha__range=(desde, hasta), impartida=False)
+    }
+    sesiones = []
     for clase in clases:
-        fecha = lunes + timedelta(days=clase.dia)
-        if fecha > hoy or not clase.usa_taller or not _en_fecha(clase, fecha):
+        if not clase.usa_taller:
             continue
-        fila = por_nivel.setdefault(
-            clase.nivel.pk, {"nivel": clase.nivel, "programadas": 0, "no_impartidas": 0},
-        )
+        del_periodo = clase.materia.periodo
+        fecha = max(desde, del_periodo.fecha_inicio)
+        fecha += timedelta(days=(clase.dia - fecha.weekday()) % 7)
+        ultima = min(hasta, del_periodo.fecha_fin)
+        while fecha <= ultima:
+            sesiones.append((clase, fecha, no_dadas.get((clase.pk, fecha))))
+            fecha += timedelta(days=7)
+    return sesiones
+
+
+def impartidas_por_nivel(sesiones):
+    """Clases y horas programadas, no impartidas e impartidas de cada nivel."""
+    por_nivel = {}
+    for clase, _, no_dada in sesiones:
+        fila = por_nivel.setdefault(clase.nivel.pk, {
+            "nivel": clase.nivel, "clases": 0, "programadas": 0, "no_impartidas": 0,
+        })
+        fila["clases"] += 1
         fila["programadas"] += clase.horas
-        if clase.pk in no_dadas:
+        if no_dada:
             fila["no_impartidas"] += clase.horas
     filas = sorted(por_nivel.values(), key=lambda f: f["nivel"].orden)
     for fila in filas:
         fila["impartidas"] = fila["programadas"] - fila["no_impartidas"]
     return filas
+
+
+def impartidas_en_semana(lunes, periodo=None, hoy=None):
+    return impartidas_por_nivel(
+        sesiones_en_rango(lunes, lunes + timedelta(days=6), periodo=periodo, hoy=hoy)
+    )
 
 
 # =================================================================
@@ -228,16 +250,16 @@ def cambiar_cierre(periodo, cerrado):
 # LA CLASE DE UN VALE
 # =================================================================
 
-def _sin_adornos(grupo):
+def sin_adornos(grupo):
     """«5.º A», «5° A» y «5a» se comparan como iguales."""
     return "".join(c for c in grupo.upper() if c.isascii() and c.isalnum())
 
 
 def _clase_del_alumno(clases, vale):
     """De las clases de su materia, las del grupo del alumno o su profesor."""
-    grupo = _sin_adornos(vale.alumno.grupo or "")
+    grupo = sin_adornos(vale.alumno.grupo or "")
     return (
-        [c for c in clases if grupo and _sin_adornos(c.grupo) == grupo]
+        [c for c in clases if grupo and sin_adornos(c.grupo) == grupo]
         or [c for c in clases if c.profesor_id == vale.profesor_id]
         or clases
     )

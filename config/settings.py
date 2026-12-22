@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "avisos",
     "incidencias",
     "horarios",
+    "cortes",
 ]
 
 MIDDLEWARE = [

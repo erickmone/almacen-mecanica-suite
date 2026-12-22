@@ -1,0 +1,17 @@
+{% extends "personal/imprimir.html" %}
+{% block titulo %}{% if reportes|length == 1 %}{{ reportes.0.titulo }}{% else %}Corte del taller{% endif %}{% endblock %}
+{% block estilos %}<style>@page { size: letter landscape; }</style>{% endblock %}
+{% block contenido %}
+{% for reporte in reportes %}
+<article class="hoja">
+    <header>
+        <p class="marca">Almacén de Mecánica</p>
+        <h1>{{ reporte.titulo }}</h1>
+        <p class="nota">{{ reporte.alcance }}. Generado el {{ ahora|date:"d/m/Y H:i" }}.</p>
+    </header>
+    <dl class="cifras">{% for etiqueta, valor in reporte.cifras_texto %}<div><dt>{{ etiqueta }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+    {% include "cortes/_tablas.html" %}
+    {% for n in reporte.notas %}<p class="nota">{{ n }}</p>{% endfor %}
+</article>
+{% endfor %}
+{% endblock %}

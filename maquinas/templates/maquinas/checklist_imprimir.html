@@ -1,0 +1,35 @@
+{% extends "personal/imprimir.html" %}
+{% block titulo %}Checklist de {{ revision.maquina }}, {{ revision.fecha|date:"d/m/Y" }}{% endblock %}
+{% block contenido %}
+<header>
+    <p class="marca">Almacén de Mecánica</p>
+    <h1>Checklist de {{ revision.maquina }}</h1>
+</header>
+<dl class="datos-hoja">
+    <div><dt>Fecha de revisión:</dt> <dd>{{ revision.fecha|date:"d/m/Y" }}</dd></div>
+    <div><dt>Próxima revisión:</dt> <dd>{{ revision.proxima_fecha|date:"d/m/Y"|default:"—" }}</dd></div>
+    <div><dt>Quién revisó:</dt> <dd>{{ revision.reviso }}</dd></div>
+    <div><dt>Grado y grupo o cargo:</dt> <dd>{{ revision.cargo|default:"—" }}</dd></div>
+    <div><dt>Supervisor a cargo:</dt> <dd>{{ revision.supervisor|default:"—" }}</dd></div>
+</dl>
+<table class="tabla checklist">
+    <thead><tr><th>No. ref.</th><th class="texto">Partes a revisar</th><th class="marca-x">BIEN</th><th class="marca-x">MAL</th><th>Observaciones</th></tr></thead>
+    {% regroup respuestas by seccion as partes %}
+    {% for parte in partes %}
+    <tbody>
+    <tr><th colspan="5" scope="rowgroup" class="parte">{{ parte.grouper }}</th></tr>
+    {% for r in parte.list %}
+    <tr>
+        <td>{{ r.referencia }}</td>
+        <td>{{ r.texto }}</td>
+        <td class="marca-x">{% if r.resultado == "BIEN" %}X{% endif %}</td>
+        <td class="marca-x">{% if r.resultado == "MAL" %}X{% endif %}</td>
+        <td>{% if r.grave %}<strong>GRAVE.</strong> {% endif %}{{ r.observacion }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+</table>
+{% if revision.observaciones %}<h2>Observaciones generales</h2><p>{{ revision.observaciones|linebreaksbr }}</p>{% endif %}
+<div class="firmas"><div>Firma de quien revisó</div><div>Firma del supervisor</div></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<form method="get" class="filtros-form tarjeta secundaria">
+    <div><label for="f_rango">Fechas</label>
+        <select name="rango" id="f_rango">
+            {% for valor, titulo in rangos %}<option value="{{ valor }}" {% if filtro.rango == valor %}selected{% endif %}>{{ titulo }}</option>{% endfor %}
+            {% if periodos %}<optgroup label="Periodo escolar">
+            {% for p in periodos %}<option value="periodo-{{ p.pk }}" {% if filtro.periodo == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+            </optgroup>{% endif %}
+        </select></div>
+    <div class="solo-fechas"><label for="f_desde">Desde</label><input type="date" name="desde" id="f_desde" value="{{ filtro.desde|date:'Y-m-d' }}"></div>
+    <div class="solo-fechas"><label for="f_hasta">Hasta</label><input type="date" name="hasta" id="f_hasta" value="{{ filtro.hasta|date:'Y-m-d' }}"></div>
+    <div class="sin-periodo"><label for="f_nivel">Nivel</label>
+        <select name="nivel" id="f_nivel"><option value="">Todos</option>{% for n in niveles %}<option value="{{ n.pk }}" {% if filtro.nivel == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+    <div><label for="f_area">Área</label>
+        <select name="area" id="f_area"><option value="">Todas</option>{% for a in areas %}<option value="{{ a.pk }}" {% if filtro.area == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+    <div><button type="submit" class="boton chico">Ver</button></div>
+</form>

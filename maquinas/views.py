@@ -12,9 +12,11 @@ from django.views.decorators.http import require_POST
 from incidencias.models import Incidencia
 from incidencias.servicios import nombre_usuario
 from personal.roles import ENCARGADO, ROLES_MANTENIMIENTO, ROLES_MAQUINAS, tiene_rol
+from personal.tablas import respuesta_excel
 from vales.models import Vale
 
 from . import servicios
+from .exportar import libro_de_checklist
 from .forms import ChecklistForm, MantenimientoForm, RelojForm
 from .models import Checklist, Maquina, RelojMantenimiento, RespuestaChecklist, UsoMaquina
 from .servicios import ErrorMaquina
@@ -224,12 +226,16 @@ def nuevo_checklist(request, pk):
     })
 
 
-@ve_maquinas
-def checklist(request, pk):
+def _revision(pk):
     revision = get_object_or_404(
         Checklist.objects.select_related("maquina", "registrado_por"), pk=pk,
     )
-    respuestas = list(revision.respuestas.select_related("incidencia"))
+    return revision, list(revision.respuestas.select_related("incidencia"))
+
+
+@ve_maquinas
+def checklist(request, pk):
+    revision, respuestas = _revision(pk)
     return render(request, "maquinas/checklist.html", {
         **_permisos(request),
         "revision": revision,
@@ -237,6 +243,24 @@ def checklist(request, pk):
         "malos": sum(r.resultado == RespuestaChecklist.Resultado.MAL for r in respuestas),
         "registrado_por": nombre_usuario(revision.registrado_por) if revision.registrado_por else "—",
     })
+
+
+@ve_maquinas
+def checklist_imprimir(request, pk):
+    revision, respuestas = _revision(pk)
+    return render(request, "maquinas/checklist_imprimir.html", {
+        "revision": revision, "respuestas": respuestas,
+    })
+
+
+@ve_maquinas
+def checklist_excel(request, pk):
+    revision, respuestas = _revision(pk)
+    maquina = revision.maquina
+    return respuesta_excel(
+        libro_de_checklist(revision, respuestas),
+        f"checklist_{maquina.tipo.lower()}_{maquina.numero}_{revision.fecha:%Y-%m-%d}",
+    )
 
 
 # =================================================================

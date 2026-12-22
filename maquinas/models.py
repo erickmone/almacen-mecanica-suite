@@ -9,7 +9,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import DecimalField, F, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
@@ -104,6 +104,18 @@ class Maquina(models.Model):
 
     objects = MaquinaQuerySet.as_manager()
 
+    def save(self, *args, update_fields=None, **kwargs):
+        with transaction.atomic():
+            super().save(*args, update_fields=update_fields, **kwargs)
+            if update_fields is None or "estado" in update_fields:
+                self._anotar_estado()
+
+    def _anotar_estado(self):
+        """Deja historial si el estado cambió, sin importar desde qué pantalla."""
+        ultimo = self.cambios_estado.last()
+        if ultimo is None or ultimo.estado != self.estado:
+            self.cambios_estado.create(estado=self.estado, desde=timezone.now())
+
     @property
     def disponible(self):
         return self.activa and self.estado == self.Estado.OPERATIVA
@@ -121,6 +133,30 @@ class Maquina(models.Model):
                 name="maquina_unica_por_tipo_y_numero",
             ),
         ]
+
+
+class CambioEstado(models.Model):
+    """Desde cuándo está una máquina en un estado.
+
+    Se guarda solo (ver ``Maquina.save``) y sirve para contar los días fuera
+    de servicio. Cada estado dura hasta el siguiente cambio.
+    """
+
+    maquina = models.ForeignKey(
+        Maquina, on_delete=models.CASCADE, related_name="cambios_estado",
+    )
+
+    estado = models.CharField(max_length=20, choices=Maquina.Estado.choices)
+
+    desde = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return f"{self.maquina}: {self.get_estado_display()} desde {self.desde:%d/%m/%Y}"
+
+    class Meta:
+        verbose_name = "Cambio de estado"
+        verbose_name_plural = "Cambios de estado"
+        ordering = ["desde", "id"]
 
 
 # =================================================================

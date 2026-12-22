@@ -22,6 +22,7 @@ documento [Suite del Taller de Mecánica: diseño](https://claude.ai/artifact/UL
 | Incidencias | `/incidencias/` | Almacenista, acceso especial y encargado: reportar problemas y darles seguimiento |
 | Horarios del taller | `/horarios/` | Almacenista, acceso especial y encargado; el profesor ve solo sus clases |
 | Máquinas y mantenimiento | `/maquinas/` | Almacenista, acceso especial y encargado: fichas, checklists, horas de uso y relojes |
+| Cortes | `/cortes/` | Encargado: 9 reportes por fechas, nivel y área, con Excel y PDF. Almacenista: demanda, consumibles y adeudos |
 | Avisos por Telegram | `/admin/avisos/` | Encargado: quién recibe avisos de vales nuevos, el resumen de las 20:00, las incidencias de prioridad alta y los mantenimientos. Guía: [docs/AVISOS_TELEGRAM.md](docs/AVISOS_TELEGRAM.md) |
 | Administración | `/admin/` | Personal con rol (catálogos, vales, usuarios) |
 
@@ -53,7 +54,8 @@ conservar tus alumnos, vales y materiales, usa tu base de datos actual:
 
 1. Haz una copia de `db.sqlite3` (por ejemplo `db_respaldo_2026-12-02.sqlite3`).
 2. Pon tu `db.sqlite3` en la carpeta del código nuevo (junto a `manage.py`).
-3. Ejecuta `python manage.py migrate`.
+3. Ejecuta `pip install -r requirements.txt` (la fase 7 agrega `openpyxl`, que
+   crea los archivos de Excel) y después `python manage.py migrate`.
 4. Si aún no tienes cuenta, ejecuta `python manage.py createsuperuser`.
 
 ## Roles
@@ -64,8 +66,8 @@ Al asignar un grupo, la cuenta queda habilitada para el panel.
 
 | Rol | Puede |
 | --- | --- |
-| Encargado de talleres | Todo: catálogos, usuarios, vales, inventario, máquinas, incidencias, destinatarios de avisos |
-| Almacenista | Atender vales, llevar el inventario, reportar y atender incidencias, llenar checklists, corregir horas de uso, registrar mantenimientos, cambiar el estado de las máquinas, marcar clases no impartidas, consultar catálogos |
+| Encargado de talleres | Todo: cortes, catálogos, usuarios, vales, inventario, máquinas, incidencias, destinatarios de avisos |
+| Almacenista | Atender vales, ver los cortes de demanda, consumibles y adeudos, llevar el inventario, reportar y atender incidencias, llenar checklists, corregir horas de uso, registrar mantenimientos, cambiar el estado de las máquinas, marcar clases no impartidas, consultar catálogos |
 | Acceso especial | Reportar y atender incidencias, llenar checklists, consultar máquinas, horarios y catálogos |
 | Profesor | Consultar periodos y materias, y sus propias clases en el horario |
 
