@@ -1,0 +1,22 @@
+{% extends "maquinas/base.html" %}
+{% block titulo %}Mantenimiento{% endblock %}
+{% block navegacion %}{% with seccion_activa="mantenimiento" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado">
+    <h1>Relojes de mantenimiento</h1>
+    <p class="nota">Primero lo más urgente. Se avisa por Telegram al 90 % y al vencer.</p>
+</section>
+{% if relojes %}
+<section class="tarjeta">
+    {% for r in relojes %}
+    <div class="reloj-fila">
+        <div class="de-maquina"><a href="{% url 'maquinas:ficha' r.maquina_id %}"><strong>{{ r.maquina }}</strong></a></div>
+        {% include "maquinas/_reloj.html" %}
+        <div class="acciones">{% if puede_mantener %}<a href="{% url 'maquinas:registrar_mantenimiento' r.pk %}">Registrar mantenimiento</a>{% endif %}</div>
+    </div>
+    {% endfor %}
+</section>
+{% else %}
+<p class="vacio">Todavía no hay relojes.{% if puede_configurar %} {% if hay_maquinas %}Abre la ficha de una <a href="{% url 'maquinas:lista' %}">máquina</a> y usa «Agregar reloj».{% else %}Primero <a href="{% url 'admin:maquinas_maquina_add' %}">da de alta una máquina</a>.{% endif %}{% else %} El encargado los agrega en la ficha de cada máquina.{% endif %}</p>
+{% endif %}
+{% endblock %}

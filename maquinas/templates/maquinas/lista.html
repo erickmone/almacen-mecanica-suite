@@ -1,0 +1,35 @@
+{% extends "maquinas/base.html" %}
+{% block titulo %}Máquinas{% endblock %}
+{% block navegacion %}{% with seccion_activa="maquinas" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado fila">
+    <h1>Máquinas del taller</h1>
+    {% if puede_configurar %}<a class="boton chico enlace-boton" href="{% url 'admin:maquinas_maquina_add' %}">Dar de alta una máquina</a>{% endif %}
+</section>
+<nav class="filtros" aria-label="Tipo de máquina">
+    <a class="filtro {% if not tipo %}activo{% endif %}" href="{% url 'maquinas:lista' %}">Todas</a>
+    {% for valor, titulo in tipos %}<a class="filtro {% if tipo == valor %}activo{% endif %}" href="?tipo={{ valor }}">{{ titulo }}</a>{% endfor %}
+</nav>
+{% if maquinas %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Máquina</th><th>Estado</th><th>Horas de uso</th><th>Mantenimiento más próximo</th><th>Última revisión</th><th>Próxima revisión</th><th>Incidencias abiertas</th></tr></thead>
+    <tbody>
+    {% for m in maquinas %}
+    <tr>
+        <td><a href="{% url 'maquinas:ficha' m.pk %}"><strong>{{ m }}</strong></a>{% if m.descripcion %}<br><span class="nota-chica">{{ m.descripcion }}</span>{% endif %}</td>
+        <td><span class="estado maquina-{{ m.estado|lower }}">{{ m.get_estado_display }}</span></td>
+        <td>{{ m.horas_totales|floatformat:"-2" }} h</td>
+        <td>{% if m.reloj %}<span class="estado reloj-{{ m.reloj.nivel }}">{{ m.reloj.porcentaje }} %</span> {{ m.reloj.tarea }}{% else %}<span class="nota-chica">Sin relojes</span>{% endif %}</td>
+        <td>{{ m.revision.fecha|date:"d/m/Y"|default:"—" }}</td>
+        <td>{{ m.revision.proxima_fecha|date:"d/m/Y"|default:"—" }}{% if m.revision.proxima_fecha and m.revision.proxima_fecha < hoy %} <span class="estado atrasado">Atrasada</span>{% endif %}</td>
+        <td>{{ m.incidencias_abiertas }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="vacio">{% if tipo %}No hay máquinas de este tipo.{% else %}Todavía no hay máquinas.{% if puede_configurar %} Agrega la primera con «Dar de alta una máquina».{% else %} El encargado las da de alta.{% endif %}{% endif %}</p>
+{% endif %}
+{% endblock %}

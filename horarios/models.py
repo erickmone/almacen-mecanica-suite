@@ -6,6 +6,7 @@ cerrar el periodo sus clases salen del horario sin borrarse.
 
 from datetime import datetime, date
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
@@ -151,4 +152,38 @@ class Clase(models.Model):
                 condition=models.Q(hora_fin__gt=models.F("hora_inicio")),
                 name="clase_termina_despues_de_empezar",
             ),
+        ]
+
+
+class SesionClase(models.Model):
+    """Si una clase se dio o no en una fecha.
+
+    Sin registro se supone que sí se dio; solo se guarda cuando alguien
+    marca que no.
+    """
+
+    clase = models.ForeignKey(Clase, on_delete=models.CASCADE, related_name="sesiones")
+
+    fecha = models.DateField()
+
+    impartida = models.BooleanField(default=True)
+
+    motivo = models.CharField(max_length=150, blank=True)
+
+    registrado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="sesiones_registradas",
+    )
+
+    def __str__(self):
+        return f"{self.clase}, {self.fecha:%d/%m/%Y}: {'sí' if self.impartida else 'no'} se dio"
+
+    class Meta:
+        verbose_name = "Sesión de clase"
+        verbose_name_plural = "Sesiones de clase"
+        ordering = ["-fecha"]
+        constraints = [
+            models.UniqueConstraint(fields=["clase", "fecha"], name="sesion_unica_por_clase_y_fecha"),
         ]

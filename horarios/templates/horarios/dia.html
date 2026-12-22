@@ -1,0 +1,48 @@
+{% extends "horarios/base.html" %}
+{% block titulo %}Clases del día{% endblock %}
+{% block navegacion %}{% with seccion_activa="dia" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado">
+    <h1>Clases del {{ fecha|date:"l j \d\e F"|lower }}</h1>
+    <p class="nota">Se supone que todas se dieron. Marca solo las que no: dejan de sumar horas de uso del taller y de las máquinas.</p>
+</section>
+<form method="get" class="filtros-form tarjeta secundaria">
+    <div><label for="f_fecha">Día</label><input type="date" name="fecha" id="f_fecha" value="{{ fecha|date:'Y-m-d' }}"></div>
+    <div><button type="submit" class="boton chico">Ver</button></div>
+    <div><a href="?fecha={{ anterior|date:'Y-m-d' }}">← Día anterior</a>{% if fecha != hoy %} · <a href="{% url 'horarios:dia' %}">Hoy</a>{% endif %} · <a href="?fecha={{ siguiente|date:'Y-m-d' }}">Día siguiente →</a></div>
+</form>
+{% if clases %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Hora</th><th>Materia</th><th>Profesor</th><th>Áreas</th><th>¿Se dio?</th>{% if puede_marcar %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for c in clases %}
+    <tr>
+        <td class="sin-corte">{{ c.horario }}</td>
+        <td>{{ c.materia.nombre }}<br><span class="nota-chica">{{ c.nivel }}{% if c.grupo %} · {{ c.grupo }}{% endif %}</span></td>
+        <td>{{ c.profesor }}</td>
+        <td>{{ c.areas_texto }}</td>
+        <td>{% if c.no_impartida %}<span class="estado atrasado">No se dio</span>{% if c.sesion.motivo %}<br><span class="nota-chica">{{ c.sesion.motivo }}</span>{% endif %}{% else %}Sí{% endif %}</td>
+        {% if puede_marcar %}
+        <td>
+            <form method="post" action="{% url 'horarios:marcar_impartida' c.pk %}" class="fila-form">
+                {% csrf_token %}
+                <input type="hidden" name="fecha" value="{{ fecha|date:'Y-m-d' }}">
+                {% if c.no_impartida %}
+                <button type="submit" name="impartida" value="si" class="boton chico secundario">Sí se dio</button>
+                {% else %}
+                <input type="text" name="motivo" maxlength="150" placeholder="Motivo (opcional)" aria-label="Motivo">
+                <button type="submit" name="impartida" value="no" class="boton chico secundario">No se dio</button>
+                {% endif %}
+            </form>
+        </td>
+        {% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="vacio">No hay clases en el horario de este día.</p>
+{% endif %}
+{% endblock %}

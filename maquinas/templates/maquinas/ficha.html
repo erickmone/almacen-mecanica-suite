@@ -1,0 +1,116 @@
+{% extends "maquinas/base.html" %}
+{% block titulo %}{{ maquina }}{% endblock %}
+{% block navegacion %}{% with seccion_activa="maquinas" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<p class="nota"><a href="{% url 'maquinas:lista' %}">← Volver a las máquinas</a></p>
+
+<section class="tarjeta">
+    <div class="fila">
+        <div>
+            <h1>{{ maquina }}</h1>
+            <span class="estado maquina-{{ maquina.estado|lower }}">{{ maquina.get_estado_display }}</span>
+            {% if not maquina.activa %}<span class="estado">Ya no está en el taller</span>{% endif %}
+        </div>
+        {% if tiene_checklist and maquina.activa %}<a class="boton chico enlace-boton" href="{% url 'maquinas:nuevo_checklist' maquina.pk %}">Llenar checklist</a>{% endif %}
+    </div>
+    <dl class="datos">
+        <div><dt>Horas de uso</dt><dd>{{ maquina.horas_totales|floatformat:"-2" }} h</dd></div>
+        <div><dt>Marca o modelo</dt><dd>{{ maquina.descripcion|default:"—" }}</dd></div>
+        {% with ultima=checklists.0 %}
+        <div><dt>Última revisión</dt><dd>{{ ultima.fecha|date:"d/m/Y"|default:"—" }}</dd></div>
+        <div><dt>Próxima revisión</dt><dd>{{ ultima.proxima_fecha|date:"d/m/Y"|default:"—" }}{% if ultima.proxima_fecha and ultima.proxima_fecha < hoy %} <span class="estado atrasado">Atrasada</span>{% endif %}</dd></div>
+        {% endwith %}
+    </dl>
+    {% if maquina.notas %}<p class="nota">{{ maquina.notas|linebreaksbr }}</p>{% endif %}
+    {% if puede_mantener %}
+    <form method="post" action="{% url 'maquinas:estado' maquina.pk %}" class="linea">
+        {% csrf_token %}
+        <div><label for="estado">Cambiar estado</label>
+            <select name="estado" id="estado">{% for v, t in estados %}<option value="{{ v }}" {% if maquina.estado == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+        <button type="submit" class="boton chico secundario">Guardar estado</button>
+    </form>
+    <p class="nota-chica">Solo las máquinas operativas se pueden asignar en un vale.</p>
+    {% endif %}
+</section>
+
+<section class="tarjeta">
+    <div class="fila">
+        <h2>Relojes de mantenimiento</h2>
+        {% if puede_configurar %}<a class="boton chico secundario enlace-boton" href="{% url 'maquinas:nuevo_reloj' maquina.pk %}">Agregar reloj</a>{% endif %}
+    </div>
+    {% for r in relojes %}
+    <div class="reloj-fila">
+        {% include "maquinas/_reloj.html" %}
+        <div class="acciones">
+            {% if puede_mantener and r.activo %}<a href="{% url 'maquinas:registrar_mantenimiento' r.pk %}">Registrar mantenimiento</a>{% endif %}
+            {% if puede_configurar %}<a href="{% url 'maquinas:editar_reloj' r.pk %}">Cambiar</a>{% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <p class="nota">Esta máquina no tiene relojes.{% if not puede_configurar %} El encargado los agrega.{% endif %}</p>
+    {% endfor %}
+    {% if mantenimientos %}
+    <h3 class="subtitulo">Mantenimientos hechos</h3>
+    <ul class="lista-simple">
+        {% for x in mantenimientos %}<li>{{ x.fecha|date:"d/m/Y" }} · <strong>{{ x.tarea }}</strong> · {{ x.realizado_por }} · a las {{ x.horas_uso|floatformat:"-2" }} h{% if x.notas %}<br><span class="nota-chica">{{ x.notas|linebreaksbr }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+    {% endif %}
+</section>
+
+<div class="dos-columnas">
+    <section class="tarjeta secundaria">
+        <h2>Revisiones</h2>
+        <ul class="lista-simple">
+            {% for c in checklists %}
+            <li><a href="{% url 'maquinas:checklist' c.pk %}">{{ c.fecha|date:"d/m/Y" }}</a> · {{ c.reviso }} · {% if c.malos %}<strong class="malo">{{ c.malos }} en MAL</strong>{% else %}todo BIEN{% endif %}</li>
+            {% empty %}<li class="nota-chica">{% if tiene_checklist %}Todavía no hay revisiones.{% else %}Este tipo de máquina no lleva checklist.{% endif %}</li>{% endfor %}
+        </ul>
+    </section>
+    <section class="tarjeta secundaria">
+        <h2>Incidencias</h2>
+        <ul class="lista-simple">
+            {% for i in incidencias %}
+            <li><a href="{% url 'incidencias:detalle' i.pk %}">{{ i.folio }}</a> <span class="estado {{ i.estado|lower }}">{{ i.get_estado_display }}</span><br>{{ i.descripcion|truncatechars:110 }}</li>
+            {% empty %}<li class="nota-chica">Sin incidencias.</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+
+<section class="tarjeta secundaria">
+    <h2>Horas de uso</h2>
+    <p class="nota">Salen solas de los vales con esta máquina asignada.{% if puede_mantener %} Si se usó sin vale, anótalo aquí.{% endif %}</p>
+    {% if puede_mantener %}
+    <form method="post" action="{% url 'maquinas:anotar_horas' maquina.pk %}" class="linea">
+        {% csrf_token %}
+        <div><label for="u_fecha">Día</label><input type="date" name="fecha" id="u_fecha" value="{{ hoy|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}" required></div>
+        <div><label for="u_horas">Horas</label><input type="number" class="numero" name="horas" id="u_horas" min="0" max="24" step="any" required></div>
+        <div class="crece"><label for="u_nota">Nota (opcional)</label><input type="text" name="nota" id="u_nota" maxlength="200"></div>
+        <button type="submit" class="boton chico secundario">Anotar horas</button>
+    </form>
+    {% endif %}
+    {% if usos %}
+    <div class="tabla-envoltura">
+    <table class="tabla">
+        <thead><tr><th>Día</th><th>Horas</th><th>De dónde salen</th>{% if puede_mantener %}<th>Corregir</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for u in usos %}
+        <tr>
+            <td>{{ u.fecha|date:"d/m/Y" }}</td>
+            <td>{% if u.anulado %}<s>{{ u.horas|floatformat:"-2" }} h</s><br><span class="nota-chica">clase no impartida</span>{% else %}{{ u.horas|floatformat:"-2" }} h{% endif %}{% if u.corregido and u.origen != "MANUAL" %}<br><span class="nota-chica">corregidas</span>{% endif %}</td>
+            <td>{{ u.get_origen_display }}{% if u.clase %}: {{ u.clase.materia.nombre }} {{ u.clase.grupo }}{% endif %}{% if u.nota %}: {{ u.nota }}{% endif %}
+                {% if u.vales.all %}<br><span class="nota-chica">{% for v in u.vales.all %}{% if puede_mantener %}<a href="{% url 'almacen:vale' v.pk %}">{{ v.folio }}</a>{% else %}{{ v.folio }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</td>
+            {% if puede_mantener %}
+            <td><form method="post" action="{% url 'maquinas:corregir_uso' u.pk %}" class="corregir">
+                {% csrf_token %}
+                <input type="number" class="numero" name="horas" aria-label="Horas correctas" min="0" max="24" step="any" required>
+                <button type="submit" class="boton chico secundario">Guardar</button>
+            </form></td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

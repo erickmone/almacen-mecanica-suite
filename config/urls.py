@@ -39,6 +39,11 @@ urlpatterns = [
     ),
 
     path(
+        "maquinas/",
+        include("maquinas.urls"),
+    ),
+
+    path(
         "",
         include("portal.urls"),
     ),

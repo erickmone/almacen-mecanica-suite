@@ -1,0 +1,8 @@
+<div class="reloj nivel-{{ r.nivel }}">
+    <div class="fila">
+        <strong>{{ r.tarea }}</strong>
+        {% if r.activo %}<span class="estado reloj-{{ r.nivel }}">{{ r.nivel.label }}</span>{% else %}<span class="estado">Detenido</span>{% endif %}
+    </div>
+    <span class="riel" role="img" aria-label="{{ r.porcentaje }} %"><span class="relleno" style="width: {% if r.porcentaje > 100 %}100{% else %}{{ r.porcentaje }}{% endif %}%"></span></span>
+    <span class="nota-chica">{{ r.porcentaje }} % · {{ r.intervalo }} · lleva {% if r.cada_horas %}{{ r.horas_uso|floatformat:"-2" }} h{% endif %}{% if r.cada_horas and r.cada_dias %} y {% endif %}{% if r.cada_dias %}{{ r.dias }} día{{ r.dias|pluralize }}{% endif %} desde el {{ r.desde|date:"d/m/Y" }}</span>
+</div>

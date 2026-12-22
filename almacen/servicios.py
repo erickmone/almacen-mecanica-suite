@@ -9,6 +9,13 @@ from django.db import transaction
 from django.utils import timezone
 
 from incidencias.servicios import abrir_por_devolucion
+from maquinas.servicios import (
+    ErrorMaquina,
+    anotar_horas_de_vale,
+    leer_horas,
+    usar_en_clase,
+    usar_hasta_devolver,
+)
 from materiales.models import Material
 from vales.models import DetalleVale, Vale
 
@@ -213,16 +220,32 @@ def entregar(vale, usuario, cantidades, maquina=None, observaciones=""):
             vale.estado = Vale.Estado.DEVUELTO
             vale.fecha_cierre = ahora
         vale.save()
+        vale.uso_maquina = usar_en_clase(vale, usuario) if maquina else None
         return vale
 
 
-def recibir(vale, usuario, devoluciones, observaciones=""):
+def _registrar_uso(vale, usuario, horas_maquina):
+    if vale.maquina is None:
+        return None
+    try:
+        horas = leer_horas(horas_maquina)
+        if horas is None:
+            return usar_hasta_devolver(vale, usuario)
+        return anotar_horas_de_vale(vale, horas, usuario)
+    except ErrorMaquina as e:
+        raise ErrorAlmacen(str(e))
+
+
+def recibir(vale, usuario, devoluciones, observaciones="", horas_maquina=None):
     """Recibe material de regreso.
 
     ``devoluciones`` es ``{id_detalle: (buenas, dañadas, perdidas)}``.
     Se puede recibir por partes; el vale se cierra cuando ya no queda
     nada pendiente. Lo dañado o perdido abre incidencias, que quedan en
     ``vale.incidencias_abiertas`` para mostrarlas en la pantalla.
+
+    ``horas_maquina`` son las horas que escribió el almacenista. Vacío deja las
+    de la clase o calcula el tiempo desde la entrega.
     """
     with transaction.atomic():
         vale = _bloquear(vale)
@@ -295,4 +318,5 @@ def recibir(vale, usuario, devoluciones, observaciones=""):
             vale.fecha_cierre = timezone.now()
         vale.save()
         vale.incidencias_abiertas = abiertas
+        vale.uso_maquina = _registrar_uso(vale, usuario, horas_maquina)
         return vale

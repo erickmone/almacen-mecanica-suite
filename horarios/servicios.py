@@ -1,13 +1,15 @@
 """Reglas del horario: empalmes, horas de uso, cierre de periodo y clase de un vale."""
 
 from collections import defaultdict
+from datetime import timedelta
 
 from django.db import transaction
+from django.utils import timezone
 
 from catalogos.models import Nivel
 from vales.models import Vale
 
-from .models import Clase
+from .models import Clase, SesionClase
 
 
 # =================================================================
@@ -128,6 +130,78 @@ def uso_por_nivel(clases):
 
 
 # =================================================================
+# CLASES IMPARTIDAS
+# =================================================================
+
+def _en_fecha(clase, fecha):
+    periodo = clase.materia.periodo
+    return clase.dia == fecha.weekday() and periodo.fecha_inicio <= fecha <= periodo.fecha_fin
+
+
+def clases_de_la_fecha(fecha):
+    """Clases de ese día. Cada una lleva ``sesion`` (None si no hay registro)."""
+    clases = [
+        c for c in Clase.objects.con_datos().filter(
+            dia=fecha.weekday(), materia__activa=True,
+        ).order_by("hora_inicio", "materia__nombre")
+        if _en_fecha(c, fecha)
+    ]
+    sesiones = {s.clase_id: s for s in SesionClase.objects.filter(fecha=fecha)}
+    for clase in clases:
+        clase.sesion = sesiones.get(clase.pk)
+        clase.no_impartida = clase.sesion is not None and not clase.sesion.impartida
+    return clases
+
+
+@transaction.atomic
+def marcar_sesion(clase, fecha, impartida, usuario, motivo=""):
+    """Anota si la clase se dio y ajusta las horas de máquina de esa clase."""
+    # Aquí adentro porque ``maquinas.servicios`` usa este módulo.
+    from maquinas.servicios import anular_por_clase
+
+    SesionClase.objects.update_or_create(
+        clase=clase, fecha=fecha,
+        defaults={
+            "impartida": impartida,
+            "motivo": "" if impartida else motivo.strip()[:150],
+            "registrado_por": usuario,
+        },
+    )
+    anular_por_clase(clase, fecha, anular=not impartida)
+
+
+def impartidas_en_semana(lunes, periodo=None, hoy=None):
+    """Horas programadas, no impartidas e impartidas de cada nivel esa semana.
+
+    Solo cuentan los días que ya llegaron y las clases que usan el taller.
+    """
+    hoy = hoy or timezone.localdate()
+    clases = Clase.objects.con_datos().filter(materia__activa=True)
+    if periodo:
+        clases = clases.filter(materia__periodo=periodo)
+    no_dadas = set(
+        SesionClase.objects.filter(
+            fecha__range=(lunes, lunes + timedelta(days=6)), impartida=False,
+        ).values_list("clase", flat=True)
+    )
+    por_nivel = {}
+    for clase in clases:
+        fecha = lunes + timedelta(days=clase.dia)
+        if fecha > hoy or not clase.usa_taller or not _en_fecha(clase, fecha):
+            continue
+        fila = por_nivel.setdefault(
+            clase.nivel.pk, {"nivel": clase.nivel, "programadas": 0, "no_impartidas": 0},
+        )
+        fila["programadas"] += clase.horas
+        if clase.pk in no_dadas:
+            fila["no_impartidas"] += clase.horas
+    filas = sorted(por_nivel.values(), key=lambda f: f["nivel"].orden)
+    for fila in filas:
+        fila["impartidas"] = fila["programadas"] - fila["no_impartidas"]
+    return filas
+
+
+# =================================================================
 # CIERRE DE PERIODO
 # =================================================================
 
@@ -159,6 +233,37 @@ def _sin_adornos(grupo):
     return "".join(c for c in grupo.upper() if c.isascii() and c.isalnum())
 
 
+def _clase_del_alumno(clases, vale):
+    """De las clases de su materia, las del grupo del alumno o su profesor."""
+    grupo = _sin_adornos(vale.alumno.grupo or "")
+    return (
+        [c for c in clases if grupo and _sin_adornos(c.grupo) == grupo]
+        or [c for c in clases if c.profesor_id == vale.profesor_id]
+        or clases
+    )
+
+
+def clase_en_curso(vale, momento):
+    """La clase para la que se entregó el vale, o None.
+
+    Es la clase de su materia ese día que está en curso o la siguiente por
+    empezar. No cuentan las que ya terminaron ni las que no se dieron.
+    """
+    if not vale.materia_catalogo_id:
+        return None
+    local = timezone.localtime(momento)
+    clases = Clase.objects.filter(
+        materia=vale.materia_catalogo_id,
+        materia__periodo__fecha_inicio__lte=local.date(),
+        materia__periodo__fecha_fin__gte=local.date(),
+        dia=local.weekday(),
+        hora_fin__gt=local.time(),
+    ).exclude(
+        pk__in=SesionClase.objects.filter(fecha=local.date(), impartida=False).values("clase")
+    ).order_by("hora_inicio")
+    return next(iter(_clase_del_alumno(list(clases), vale)), None)
+
+
 def agregar_clases(vales):
     """Pone en cada vale ``clases_del_dia``: las de su materia el día de entrega.
 
@@ -177,11 +282,6 @@ def agregar_clases(vales):
             c for c in por_materia.get(vale.materia_catalogo_id, [])
             if dia and c.dia == dia.weekday()
         ]
-        grupo = _sin_adornos(vale.alumno.grupo or "")
-        vale.clases_del_dia = (
-            [c for c in clases if grupo and _sin_adornos(c.grupo) == grupo]
-            or [c for c in clases if c.profesor_id == vale.profesor_id]
-            or clases
-        )
+        vale.clases_del_dia = _clase_del_alumno(clases, vale)
         vale.materia_con_horario = vale.materia_catalogo_id in por_materia
     return vales

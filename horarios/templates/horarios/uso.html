@@ -8,6 +8,7 @@
 </section>
 <form method="get" class="filtros-form tarjeta secundaria">
     {% include "horarios/_periodo.html" %}
+    <div><label for="f_semana">Semana del</label><input type="date" name="semana" id="f_semana" value="{{ lunes|date:'Y-m-d' }}"></div>
     <div><button type="submit" class="boton chico">Ver</button></div>
 </form>
 {% if uso.total %}
@@ -35,5 +36,22 @@
 <p class="nota">«Taller ocupado» cuenta una sola vez las horas en que hay varias clases al mismo tiempo, por eso puede ser menor que la suma de los niveles ({{ uso.total|floatformat }} h).</p>
 {% else %}
 <p class="vacio">No hay clases que usen el taller {% if periodo %}en este periodo{% else %}en los periodos vigentes{% endif %}.</p>
+{% endif %}
+
+<h2 class="subtitulo">Clases impartidas, del {{ lunes|date:"d/m/Y" }} al {{ sabado|date:"d/m/Y" }}</h2>
+<p class="nota">Se supone que toda clase se dio, salvo las marcadas en <a href="{% url 'horarios:dia' %}">Clases del día</a>. Solo cuentan los días que ya llegaron.</p>
+{% if impartidas %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Nivel</th><th>Programadas</th><th>No impartidas</th><th>Impartidas</th></tr></thead>
+    <tbody>
+    {% for f in impartidas %}
+    <tr><td>{{ f.nivel }}</td><td>{{ f.programadas|floatformat }} h</td><td>{{ f.no_impartidas|floatformat }} h</td><td><strong>{{ f.impartidas|floatformat }} h</strong></td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="vacio">No hubo clases en el taller en esos días.</p>
 {% endif %}
 {% endblock %}

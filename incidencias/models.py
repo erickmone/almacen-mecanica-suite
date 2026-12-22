@@ -26,6 +26,7 @@ class Incidencia(models.Model):
         MANUAL = "MANUAL", "Reporte del personal"
         DANADO = "DANADO", "Material dañado"
         PERDIDO = "PERDIDO", "Material perdido"
+        CHECKLIST = "CHECKLIST", "Checklist de máquina"
 
     folio = models.CharField(
         max_length=25,

@@ -121,6 +121,27 @@ def texto_incidencia(incidencia):
     return "\n".join(lineas)
 
 
+def texto_mantenimiento(relojes):
+    vencidos = [r for r in relojes if r.nivel == r.Nivel.VENCIDO]
+    por_vencer = [r for r in relojes if r.nivel == r.Nivel.POR_VENCER]
+    lineas = ["🔧 Mantenimiento de máquinas"]
+    for titulo, grupo in (("⚠️ Vencido:", vencidos), ("Por vencer:", por_vencer)):
+        if not grupo:
+            continue
+        lineas += ["", titulo]
+        for reloj in grupo[:MAXIMO_EN_LISTA]:
+            lleva = []
+            if reloj.cada_horas:
+                lleva.append(f"{reloj.horas_uso.normalize():f} de {reloj.cada_horas} h")
+            if reloj.cada_dias:
+                lleva.append(f"{reloj.dias} de {reloj.cada_dias} días")
+            lineas.append(f"• {reloj.maquina} · {reloj.tarea} · lleva {' y '.join(lleva)}")
+        sobrantes = len(grupo) - MAXIMO_EN_LISTA
+        if sobrantes > 0:
+            lineas.append(f"… y {sobrantes} más (velos en /maquinas/mantenimiento/)")
+    return "\n".join(lineas)
+
+
 def texto_prueba(destinatario):
     return (
         f"✅ Hola, {destinatario.nombre}. Este es un mensaje de prueba del "

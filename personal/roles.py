@@ -19,6 +19,15 @@ ROLES_INCIDENCIAS = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL]
 # solo el encargado lo cambia.
 ROLES_HORARIO = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL]
 
+# Quiénes marcan si una clase se dio o no.
+ROLES_MARCAR_CLASE = [ENCARGADO, ALMACENISTA]
+
+# Quiénes ven las fichas de máquinas y llenan checklists; quiénes además
+# corrigen horas, cambian el estado y registran mantenimientos. Los relojes y
+# los puntos de los checklists solo los cambia el encargado.
+ROLES_MAQUINAS = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL]
+ROLES_MANTENIMIENTO = [ENCARGADO, ALMACENISTA]
+
 
 def _todos(app, *modelos):
     return [
@@ -42,6 +51,9 @@ PERMISOS_POR_ROL = {
         + ["alumnos.view_alumno", "alumnos.change_alumno"]
         + ["auth.add_user", "auth.change_user", "auth.view_user", "auth.view_group"]
         + _todos("maquinas", "maquina")
+        # Los puntos de checklist no se borran, se desactivan.
+        + ["maquinas.add_puntochecklist", "maquinas.change_puntochecklist"]
+        + _ver("maquinas", "puntochecklist")
         + ["almacen.view_movimientoinventario"]
         + _todos("avisos", "destinatario")
         + ["avisos.view_aviso"]

@@ -30,7 +30,7 @@
         {% elif vale.materia_con_horario %}<div><dt>Clase ese día</dt><dd>Sin clase en el horario</dd></div>{% endif %}
         {% if vale.fecha_preparado %}<div><dt>Preparado</dt><dd>{{ vale.fecha_preparado|date:"d/m H:i" }}{% if vale.preparado_por %} por {{ vale.preparado_por.get_full_name|default:vale.preparado_por.username }}{% endif %}</dd></div>{% endif %}
         {% if vale.fecha_entrega %}<div><dt>Entregado</dt><dd>{{ vale.fecha_entrega|date:"d/m H:i" }}{% if vale.entregado_por %} por {{ vale.entregado_por.get_full_name|default:vale.entregado_por.username }}{% endif %}</dd></div>{% endif %}
-        {% if vale.fecha_entrega %}<div><dt>Máquina</dt><dd>{{ vale.maquina|default:"Sin máquina" }}</dd></div>{% endif %}
+        {% if vale.fecha_entrega %}<div><dt>Máquina</dt><dd>{% if vale.maquina %}<a href="{% url 'maquinas:ficha' vale.maquina_id %}">{{ vale.maquina }}</a>{% else %}Sin máquina{% endif %}</dd></div>{% endif %}
         {% if vale.fecha_cierre %}<div><dt>Cerrado</dt><dd>{{ vale.fecha_cierre|date:"d/m H:i" }}{% if vale.recibido_por and vale.estado == "DEVUELTO" %} · recibió {{ vale.recibido_por.get_full_name|default:vale.recibido_por.username }}{% endif %}</dd></div>{% endif %}
     </dl>
 </section>
@@ -131,9 +131,33 @@
             </tbody>
         </table>
         </div>
+        {% if vale.maquina %}
+        <label for="horas_maquina">Horas de uso de {{ vale.maquina }} (opcional)</label>
+        <input type="number" class="numero ancho" name="horas_maquina" id="horas_maquina" min="0" max="24" step="any">
+        <p class="nota-chica">{% if uso and not uso.anulado %}Vacío deja las {{ uso.horas|floatformat:"-2" }} h ya anotadas.{% else %}Vacío cuenta el tiempo desde la entrega, si el material regresa el mismo día.{% endif %}</p>
+        {% endif %}
         <label for="obs_recibo">Observaciones (por ejemplo, qué pieza del kit faltó)</label>
         <input type="text" name="observaciones" id="obs_recibo" maxlength="300">
         <button type="submit" class="boton">Registrar devolución</button>
+    </form>
+</section>
+{% endif %}
+
+{% if vale.maquina and vale.fecha_entrega %}
+{# ===================== HORAS DE MÁQUINA ===================== #}
+<section class="tarjeta secundaria">
+    <h2>Horas de uso de la máquina</h2>
+    {% if uso %}
+    <p class="nota">{{ uso.maquina }}: <strong>{{ uso.horas|floatformat:"-2" }} h</strong> · {% if uso.corregido %}escritas a mano{% else %}{{ uso.get_origen_display|lower }}{% endif %}{% if uso.anulado %} · no suman, porque la clase se marcó como no impartida{% endif %}.{% if comparten_uso > 1 %} Las comparten {{ comparten_uso }} vales de la misma clase y cuentan una sola vez.{% endif %}</p>
+    {% elif vale.puede_recibirse %}
+    <p class="nota">Este vale no coincide con una clase del horario. Las horas se calculan al recibir el material, o escríbelas aquí.</p>
+    {% else %}
+    <p class="nota">Todavía no hay horas anotadas para {{ vale.maquina }}.</p>
+    {% endif %}
+    <form method="post" action="{% url 'maquinas:horas_vale' vale.pk %}" class="fila-form">
+        {% csrf_token %}
+        <input type="number" name="horas" aria-label="Horas de uso" placeholder="Horas, por ejemplo 1.5" min="0" max="24" step="any" required>
+        <button type="submit" class="boton chico secundario">{% if uso %}Corregir horas{% else %}Anotar horas{% endif %}</button>
     </form>
 </section>
 {% endif %}

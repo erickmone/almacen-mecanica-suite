@@ -1,0 +1,21 @@
+{% extends "maquinas/base.html" %}
+{% block titulo %}Registrar mantenimiento{% endblock %}
+{% block navegacion %}{% with seccion_activa="mantenimiento" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<p class="nota"><a href="{% url 'maquinas:ficha' maquina.pk %}">← Volver a {{ maquina }}</a></p>
+<section class="tarjeta">
+    <h1>Registrar mantenimiento de {{ maquina }}</h1>
+    {% include "maquinas/_reloj.html" with r=reloj %}
+    <p class="nota">Al guardar, este reloj vuelve a cero y el trabajo queda en el historial de la máquina.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="campos">
+            {% include "incidencias/_campo.html" with campo=form.fecha %}
+            {% include "incidencias/_campo.html" with campo=form.realizado_por %}
+        </div>
+        {% include "incidencias/_campo.html" with campo=form.notas %}
+        {% if form.dejar_operativa %}<label class="casilla">{{ form.dejar_operativa }} {{ form.dejar_operativa.label }} (hoy está {{ maquina.get_estado_display|lower }})</label>{% endif %}
+        <button type="submit" class="boton">Guardar mantenimiento</button>
+    </form>
+</section>
+{% endblock %}

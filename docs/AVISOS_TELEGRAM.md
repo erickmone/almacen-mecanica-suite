@@ -8,6 +8,7 @@ Con esto, el almacenista recibe en su teléfono:
   van atrasados y cuántos tienen material prestado sin devolver.
 - **Incidencia de prioridad alta:** cuando se registra una, o cuando una que ya
   existía sube a prioridad alta.
+- **Mantenimiento de máquinas:** cuando un reloj llega al 90 % y cuando vence.
 
 Necesitas: Telegram instalado en el teléfono del almacenista y que la
 computadora donde corre el sistema tenga salida a internet.
@@ -73,7 +74,8 @@ con un número negativo (por ejemplo `-1001234567890`); dalo de alta igual.
 1. Entra al panel del personal → **Avisos por Telegram** (o Administración →
    Destinatarios de avisos) → **Agregar**.
 2. Escribe el nombre, pega el número de chat y marca qué recibe: aviso de
-   vale nuevo, resumen de las 20:00, incidencias de prioridad alta. Guarda.
+   vale nuevo, resumen de las 20:00, incidencias de prioridad alta,
+   mantenimiento. Guarda.
 3. En la lista, marca la casilla de la persona, elige la acción **Enviar
    mensaje de prueba** y pulsa **Ir**. Le debe llegar un "Hola" al teléfono.
 
@@ -89,6 +91,9 @@ El resumen se manda con el comando:
 ```bash
 python manage.py enviar_resumen
 ```
+
+Ese mismo comando revisa los relojes de mantenimiento que van por días y
+reintenta los avisos de mantenimiento que no se pudieron enviar.
 
 Para que corra solo cada día a las 20:00:
 

@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 
 from horarios.servicios import agregar_clases
 from maquinas.models import Maquina
+from maquinas.servicios import uso_de
 from materiales.models import Material, SeccionMaterial
 from personal.roles import ALMACENISTA, ENCARGADO, tiene_rol
 from vales.models import DetalleVale, Vale
@@ -127,6 +128,7 @@ def detalle_vale(request, pk):
     agregar_clases([vale])
     detalles = list(vale.detalles.select_related("material").order_by("id"))
     sugeridas, otras = _maquinas_para(vale) if vale.puede_entregarse else ([], [])
+    uso = uso_de(vale) if vale.maquina else None
 
     return render(request, "almacen/vale.html", {
         "vale": vale,
@@ -135,7 +137,17 @@ def detalle_vale(request, pk):
         "maquinas_otras": otras,
         "movimientos": vale.movimientos.select_related("material", "usuario"),
         "incidencias": vale.incidencias.all(),
+        "uso": uso,
+        "comparten_uso": uso.vales.count() if uso else 0,
     })
+
+
+def _falta_anotar_horas(request, vale):
+    messages.warning(
+        request,
+        f"Falta anotar cuántas horas trabajó {vale.maquina}: no se pudieron calcular. "
+        "Escríbelas aquí abajo, en «Horas de uso de la máquina».",
+    )
 
 
 def _volver(vale):
@@ -167,12 +179,15 @@ def entregar(request, pk):
     if maquina_id:
         maquina = Maquina.objects.filter(pk=maquina_id).first()
     try:
-        servicios.entregar(
+        vale = servicios.entregar(
             vale, request.user, cantidades,
             maquina=maquina,
             observaciones=request.POST.get("observaciones", ""),
         )
         messages.success(request, f"{vale.folio} entregado.")
+        # Si solo eran consumibles el vale ya cerró: nadie va a devolver nada.
+        if vale.maquina and not vale.uso_maquina and not vale.puede_recibirse:
+            _falta_anotar_horas(request, vale)
     except ErrorAlmacen as e:
         messages.error(request, str(e))
     return _volver(vale)
@@ -194,7 +209,10 @@ def recibir(request, pk):
         vale = servicios.recibir(
             vale, request.user, devoluciones,
             observaciones=request.POST.get("observaciones", ""),
+            horas_maquina=request.POST.get("horas_maquina"),
         )
+        if vale.maquina and not vale.uso_maquina:
+            _falta_anotar_horas(request, vale)
         if vale.estado == Vale.Estado.DEVUELTO:
             messages.success(request, f"{vale.folio} cerrado: ya no queda material pendiente.")
         else:

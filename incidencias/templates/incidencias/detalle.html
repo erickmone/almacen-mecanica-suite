@@ -16,7 +16,7 @@
         <div><dt>Asignado a</dt><dd>{{ asignado_a }}</dd></div>
         <div><dt>Fecha de resolución</dt><dd>{{ incidencia.fecha_resolucion|date:"d/m/Y H:i"|default:"—" }}</dd></div>
         <div><dt>Origen</dt><dd>{{ incidencia.get_origen_display }}</dd></div>
-        {% if incidencia.maquina %}<div><dt>Máquina</dt><dd>{{ incidencia.maquina }}</dd></div>{% endif %}
+        {% if incidencia.maquina %}<div><dt>Máquina</dt><dd><a href="{% url 'maquinas:ficha' incidencia.maquina_id %}">{{ incidencia.maquina }}</a></dd></div>{% endif %}
         {% if incidencia.material %}<div><dt>Material</dt><dd>{% if ve_almacen %}<a href="{% url 'almacen:material' incidencia.material_id %}">{{ incidencia.material.nombre }}</a>{% else %}{{ incidencia.material.nombre }}{% endif %}</dd></div>{% endif %}
         {% if incidencia.vale %}<div><dt>Vale</dt><dd>{% if ve_almacen %}<a href="{% url 'almacen:vale' incidencia.vale_id %}">{{ incidencia.vale.folio }}</a>{% else %}{{ incidencia.vale.folio }}{% endif %}</dd></div>{% endif %}
         {% if incidencia.alumno %}<div><dt>Alumno</dt><dd>{{ incidencia.alumno.nombre }} {{ incidencia.alumno.apellido_paterno }} {{ incidencia.alumno.apellido_materno }} ({{ incidencia.alumno.matricula }} · {{ incidencia.alumno.grupo }})</dd></div>{% endif %}

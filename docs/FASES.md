@@ -10,7 +10,7 @@ Al terminar una fase, el sistema queda usable.
 | 3. Bot de avisos | Telegram: vale nuevo, resumen de las 20:00, destinatarios administrables; WhatsApp después | Hecha |
 | 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Hecha |
 | 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Hecha |
-| 6. Máquinas y mantenimiento | Fichas, checklists de tornos, taladros fresadores y fresadoras, relojes por horas de uso, incidencia por punto en MAL | Pendiente |
+| 6. Máquinas y mantenimiento | Fichas, checklists de tornos, taladros fresadores y fresadoras, relojes por horas de uso, incidencia por punto en MAL | Hecha |
 | 7. Cortes de administrador | Estadísticas, filtros por periodo, exportación a Excel y PDF | Pendiente |
 
 ## Decisiones tomadas
@@ -56,11 +56,22 @@ Al terminar una fase, el sistema queda usable.
   catálogo que administra el encargado e incluye salones, que no suman horas de
   uso del taller.
 
+- 2026-12-21 (fase 6): las tres columnas BIEN / MAL / OBSERVACIONES del Excel son
+  tres revisiones en fechas distintas; aquí cada una es un checklist aparte. Las
+  fresadoras usan la misma lista que los taladros fresadores y las soldadoras no
+  llevan checklist. Cada punto en MAL abre una incidencia de prioridad Media; si
+  es grave, sube a Alta y la máquina queda fuera de servicio. Si el punto ya
+  tiene una abierta, se comenta en ella.
+- 2026-12-21 (fase 6): las horas de uso son las de la clase del horario o, si el
+  vale no coincide con una clase, el tiempo entre la entrega y la devolución.
+  Dos alumnos en la misma máquina cuentan una vez. Se supone que toda clase se
+  dio, salvo las marcadas. Los relojes van por horas, por días o por lo que
+  ocurra primero, y empiezan vacíos: los intervalos los pone el encargado.
+  Pendiente: fotos.
+
 ## Preguntas abiertas
 
-- ¿Qué significan las tres columnas BIEN / MAL / OBSERVACIONES de cada checklist?
-- ¿La hoja de fresadoras lleva su propia lista? ¿Soldadura lleva checklist?
-- Intervalos de mantenimiento: ¿por horas, por días o ambos?
+- ¿Cada cuántas horas o días toca cada mantenimiento? (faltan los intervalos)
 - ¿Quiénes tendrán acceso especial?
 - ¿Alumnos de TSU, Ingeniería y Centro de Capacitación también piden vales?
 - ¿El servidor usa Windows o Linux y tiene salida a internet?

@@ -42,6 +42,10 @@ class Destinatario(models.Model):
         "recibe incidencias de prioridad alta",
         default=True,
     )
+    recibe_mantenimiento = models.BooleanField(
+        "recibe avisos de mantenimiento",
+        default=True,
+    )
     notas = models.CharField(max_length=200, blank=True)
     fecha_alta = models.DateTimeField(auto_now_add=True)
 
@@ -67,6 +71,7 @@ class Aviso(models.Model):
         VALE_NUEVO = "VALE_NUEVO", "Vale nuevo"
         RESUMEN = "RESUMEN", "Resumen de las 20:00"
         INCIDENCIA = "INCIDENCIA", "Incidencia de prioridad alta"
+        MANTENIMIENTO = "MANTENIMIENTO", "Mantenimiento de máquinas"
         PRUEBA = "PRUEBA", "Mensaje de prueba"
 
     class Estado(models.TextChoices):

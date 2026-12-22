@@ -14,6 +14,7 @@ from .roles import (
     ROLES,
     ROLES_HORARIO,
     ROLES_INCIDENCIAS,
+    ROLES_MAQUINAS,
     tiene_rol,
 )
 
@@ -55,10 +56,12 @@ def inicio(request):
             "Existencias de materiales y kits, entradas, bajas y conteos.",
             reverse("almacen:inventario"),
         ))
+
+    if tiene_rol(usuario, *ROLES_MAQUINAS):
         modulos.append(_modulo(
-            "Máquinas",
-            "Tornos, taladros fresadores, fresadoras y soldadoras: alta y estado (operativa, en mantenimiento o fuera de servicio).",
-            reverse("admin:maquinas_maquina_changelist"),
+            "Máquinas y mantenimiento",
+            "Ficha de cada máquina, checklists de revisión, horas de uso y relojes de mantenimiento.",
+            reverse("maquinas:lista"),
         ))
 
     if tiene_rol(usuario, ENCARGADO):
@@ -87,7 +90,7 @@ def inicio(request):
     if tiene_rol(usuario, ALMACENISTA, ENCARGADO):
         modulos.append(_modulo(
             "Avisos por Telegram",
-            "Quién recibe en su teléfono el aviso de vale nuevo y el resumen de las 20:00, y el historial de mensajes.",
+            "Quién recibe en su teléfono los avisos de vales, incidencias y mantenimiento y el resumen de las 20:00, y el historial de mensajes.",
             reverse("admin:avisos_destinatario_changelist"),
         ))
     if tiene_rol(usuario, *ROLES_INCIDENCIAS):
@@ -108,7 +111,6 @@ def inicio(request):
         reverse("horarios:semana"),
     ))
     if tiene_rol(usuario, ENCARGADO):
-        modulos.append(_modulo("Checklists y mantenimiento", "Checklists de máquinas y relojes de mantenimiento por horas de uso.", fase=6))
         modulos.append(_modulo("Cortes de administrador", "Estadísticas y reportes.", fase=7))
 
     resumen = {

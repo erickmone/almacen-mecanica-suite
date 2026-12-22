@@ -94,6 +94,29 @@ def avisar_incidencia(incidencia):
     )
 
 
+def avisar_mantenimiento(relojes, al_llegar, en_segundo_plano=True):
+    """Avisa de los relojes por vencer o vencidos, en un solo mensaje.
+
+    Llama a ``al_llegar`` si el mensaje le llegó al menos a una persona.
+    """
+    destinatarios = list(
+        Destinatario.objects.filter(activo=True, recibe_mantenimiento=True)
+    )
+    if not destinatarios:
+        return
+    texto = mensajes.texto_mantenimiento(relojes)
+
+    def trabajo():
+        avisos = enviar_a_varios(destinatarios, Aviso.Tipo.MANTENIMIENTO, texto)
+        if any(a.estado == Aviso.Estado.ENVIADO for a in avisos):
+            al_llegar()
+
+    if en_segundo_plano:
+        _en_segundo_plano(trabajo)
+    else:
+        trabajo()
+
+
 def enviar_resumen(hoy=None):
     """Envía el resumen del día. Regresa la lista de Avisos."""
     destinatarios = list(

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from functools import wraps
 
 from django.contrib import messages
@@ -6,10 +7,18 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
 from catalogos.models import Nivel, Periodo, Profesor
-from personal.roles import ENCARGADO, PROFESOR, ROLES_HORARIO, tiene_rol
+from personal.roles import (
+    ENCARGADO,
+    PROFESOR,
+    ROLES_HORARIO,
+    ROLES_MARCAR_CLASE,
+    tiene_rol,
+)
 
 from . import servicios
 from .forms import ClaseForm
@@ -34,6 +43,16 @@ ve_todo = solo_con_rol(*ROLES_HORARIO)
 
 def _entero(valor):
     return int(valor) if (valor or "").isdecimal() else None
+
+
+def _fecha(texto):
+    """La fecha escrita en la dirección o, si no sirve, la de hoy."""
+    try:
+        fecha = parse_date(texto or "")
+    except ValueError:
+        fecha = None
+    # Lejos de los límites del calendario para poder sumar y restar días.
+    return fecha if fecha and 2000 <= fecha.year <= 2100 else timezone.localdate()
 
 
 def _permisos(request):
@@ -255,16 +274,59 @@ def quitar(request, pk):
 
 
 # =================================================================
+# CLASES DEL DÍA: IMPARTIDAS O NO
+# =================================================================
+
+@ve_todo
+def dia(request):
+    fecha = _fecha(request.GET.get("fecha"))
+    return render(request, "horarios/dia.html", {
+        **_permisos(request),
+        "puede_marcar": tiene_rol(request.user, *ROLES_MARCAR_CLASE),
+        "fecha": fecha,
+        "hoy": timezone.localdate(),
+        "anterior": fecha - timedelta(days=1),
+        "siguiente": fecha + timedelta(days=1),
+        "clases": servicios.clases_de_la_fecha(fecha),
+    })
+
+
+@require_POST
+@solo_con_rol(*ROLES_MARCAR_CLASE)
+def marcar_impartida(request, pk):
+    fecha = _fecha(request.POST.get("fecha"))
+    impartida = request.POST.get("impartida") == "si"
+    clase = next((c for c in servicios.clases_de_la_fecha(fecha) if c.pk == pk), None)
+    if clase is None:
+        messages.error(request, "Esa clase no está en el horario de ese día.")
+    else:
+        servicios.marcar_sesion(
+            clase, fecha, impartida, request.user, request.POST.get("motivo", ""),
+        )
+        messages.success(
+            request,
+            f"{clase.materia.nombre} {clase.grupo}".strip()
+            + (" quedó como impartida." if impartida else " quedó como no impartida: sus horas no suman."),
+        )
+    return redirect(f"{reverse('horarios:dia')}?fecha={fecha.isoformat()}")
+
+
+# =================================================================
 # USO POR NIVEL
 # =================================================================
 
 @ve_todo
 def uso(request):
     periodo = _periodo_elegido(request)
+    fecha = _fecha(request.GET.get("semana"))
+    lunes = fecha - timedelta(days=fecha.weekday())
     return render(request, "horarios/uso.html", {
         **_permisos(request),
         "uso": servicios.uso_por_nivel(_clases_de(periodo)),
         "dias": Clase.Dia.labels,
+        "impartidas": servicios.impartidas_en_semana(lunes, periodo),
+        "lunes": lunes,
+        "sabado": lunes + timedelta(days=5),
         "periodo": periodo,
         "periodos": Periodo.objects.select_related("nivel"),
     })

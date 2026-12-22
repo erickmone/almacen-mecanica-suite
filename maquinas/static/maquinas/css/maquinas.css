@@ -1,0 +1,38 @@
+.contenido { max-width: 1160px; }
+.subtitulo { font-size: 15px; margin: 20px 0 8px; }
+.sin-corte { white-space: nowrap; }
+.malo { color: #b91c1c; }
+.campo input[type=date], .campo input[type=number] { width: 100%; }
+
+.linea { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 14px 0; }
+.linea label { margin: 0 0 4px; }
+.linea .crece { flex: 1; min-width: 180px; }
+.corregir { display: flex; gap: 8px; }
+
+.estado.maquina-operativa, .estado.reloj-0, .estado.resultado-bien { background: #d1fae5; color: #065f46; }
+.estado.maquina-mantenimiento, .estado.reloj-1 { background: #fef3c7; color: #92400e; }
+.estado.maquina-fuera_servicio, .estado.reloj-2, .estado.resultado-mal { background: #fee2e2; color: #b91c1c; }
+
+.reloj-fila { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #f1f5f9; }
+.reloj-fila .de-maquina { flex: 0 0 170px; }
+.reloj { flex: 1; min-width: 260px; }
+.reloj .riel { margin: 6px 0; }
+.reloj.nivel-0 .relleno { background: #059669; }
+.reloj.nivel-1 .relleno { background: #d97706; }
+.reloj.nivel-2 .relleno { background: #dc2626; }
+.acciones { display: flex; gap: 14px; font-size: 14px; }
+
+.punto-checklist { border: 0; border-top: 1px solid #f1f5f9; padding: 12px 0; min-width: 0; }
+.punto-checklist legend { float: left; width: 100%; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+.punto-checklist .opciones { clear: both; }
+.punto-checklist.falta { border-left: 4px solid #dc2626; padding-left: 12px; }
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.opciones input[type=text] { flex: 1; width: auto; min-width: 200px; }
+.opcion { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 9px 14px; border: 1px solid #d1d5db; border-radius: 10px; cursor: pointer; }
+.opcion.bien:has(:checked) { background: #d1fae5; border-color: #059669; }
+.opcion.mal:has(:checked) { background: #fee2e2; border-color: #dc2626; }
+.opcion.grave { font-weight: 400; }
+/* «Es grave» solo tiene sentido en un punto en MAL. */
+.opciones:not(:has([value=MAL]:checked)) .grave { display: none; }
+
+.tabla .parte th { background: #f8fafc; color: #1f2937; text-transform: none; letter-spacing: 0; font-size: 14px; }

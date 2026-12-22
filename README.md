@@ -20,7 +20,9 @@ documento [Suite del Taller de Mecánica: diseño](https://claude.ai/artifact/UL
 | Almacén: vales | `/almacen/` | Almacenista y encargado: preparar, entregar y recibir |
 | Almacén: inventario | `/almacen/inventario/` | Almacenista y encargado: existencias y movimientos |
 | Incidencias | `/incidencias/` | Almacenista, acceso especial y encargado: reportar problemas y darles seguimiento |
-| Avisos por Telegram | `/admin/avisos/` | Encargado: quién recibe avisos de vales nuevos, el resumen de las 20:00 y las incidencias de prioridad alta. Guía: [docs/AVISOS_TELEGRAM.md](docs/AVISOS_TELEGRAM.md) |
+| Horarios del taller | `/horarios/` | Almacenista, acceso especial y encargado; el profesor ve solo sus clases |
+| Máquinas y mantenimiento | `/maquinas/` | Almacenista, acceso especial y encargado: fichas, checklists, horas de uso y relojes |
+| Avisos por Telegram | `/admin/avisos/` | Encargado: quién recibe avisos de vales nuevos, el resumen de las 20:00, las incidencias de prioridad alta y los mantenimientos. Guía: [docs/AVISOS_TELEGRAM.md](docs/AVISOS_TELEGRAM.md) |
 | Administración | `/admin/` | Personal con rol (catálogos, vales, usuarios) |
 
 ## Instalar en una computadora nueva
@@ -63,8 +65,8 @@ Al asignar un grupo, la cuenta queda habilitada para el panel.
 | Rol | Puede |
 | --- | --- |
 | Encargado de talleres | Todo: catálogos, usuarios, vales, inventario, máquinas, incidencias, destinatarios de avisos |
-| Almacenista | Atender vales, llevar el inventario, reportar y atender incidencias, cambiar el estado de las máquinas, consultar catálogos |
-| Acceso especial | Reportar y atender incidencias, consultar catálogos |
+| Almacenista | Atender vales, llevar el inventario, reportar y atender incidencias, llenar checklists, corregir horas de uso, registrar mantenimientos, cambiar el estado de las máquinas, marcar clases no impartidas, consultar catálogos |
+| Acceso especial | Reportar y atender incidencias, llenar checklists, consultar máquinas, horarios y catálogos |
 | Profesor | Consultar periodos y materias, y sus propias clases en el horario |
 
 ## Periodos y materias
@@ -120,7 +122,26 @@ entregar más de lo que hay en el almacén.
 El encargado da de alta las máquinas en **Administración → Máquinas** (tipo,
 número y la sección de material con la que se usan, para que se sugieran al
 entregar). Solo las máquinas **operativas** se pueden asignar en un vale; si
-una está en mantenimiento o fuera de servicio, cámbiale el estado ahí mismo.
+una está en mantenimiento o fuera de servicio, cámbiale el estado en su ficha.
+
+En **Panel → Máquinas y mantenimiento** está la lista, y al abrir una máquina, su
+ficha:
+
+- **Checklist**: trae los puntos del formato de Excel de tornos, taladros
+  fresadores y fresadoras. Hay que marcar BIEN o MAL en todos. Cada MAL abre una
+  incidencia; si además es grave, avisa por Telegram y la máquina queda fuera de
+  servicio. Los puntos se cambian en «Puntos de checklist» sin alterar las
+  revisiones ya hechas.
+- **Horas de uso**: salen de los vales con máquina asignada. Si el vale coincide
+  con una clase del horario, cuentan las horas de esa clase; si no, el tiempo
+  entre la entrega y la devolución. Se corrigen en el vale o en la ficha, y ahí
+  mismo se anota el uso sin vale. Si el material regresa otro día, el sistema
+  pide las horas.
+- **Relojes de mantenimiento**: el encargado agrega cada tarea con «Agregar
+  reloj», por horas de uso, por días o ambos, y puede copiarla a todas las
+  máquinas del mismo tipo. Avisan por Telegram al 90 % y al vencer. Los que van
+  por días se revisan con el resumen de las 20:00, así que ese comando debe estar
+  programado. Con «Registrar mantenimiento» el reloj vuelve a cero.
 
 ## Incidencias
 
@@ -134,7 +155,8 @@ lista de registros, que se puede filtrar y buscar.
   el responsable y se dejan comentarios. Todo queda en el historial. La fecha de
   resolución se guarda sola al pasarla a «Cerrado» y se quita al reabrirla.
 - **Automáticas**: al recibir un vale, cada material dañado o perdido abre su
-  incidencia, ligada al vale, al alumno y a la máquina.
+  incidencia, ligada al vale, al alumno y a la máquina. También cada punto en MAL
+  de un checklist.
 - Las incidencias no se borran. Si una no procede, márcala como «Bloqueado».
 
 Entran el almacenista, el encargado y quien tenga el rol **Acceso especial**. Los
@@ -151,8 +173,10 @@ color por nivel y filtros por periodo, nivel, área y profesor.
   igual, pero salen marcadas con ⚠. Compartir área no es empalme.
 - **Áreas y salones**: ahí se agregan o se cambian de nombre. En los salones,
   desmarca «Cuenta como uso del taller». Las áreas no se borran, se desactivan.
-- **Uso por nivel**: horas programadas por semana de cada nivel y horas en que
-  el taller está ocupado cada día.
+- **Clases del día**: marca las clases que no se dieron. Dejan de sumar horas de
+  uso del taller y de las máquinas. Se puede deshacer.
+- **Uso por nivel**: horas programadas y horas impartidas por semana de cada
+  nivel, y horas en que el taller está ocupado cada día.
 - **Periodos**: «Cerrar…» muestra las materias, las clases y los vales
   pendientes antes de confirmar. No se borra nada y se puede reabrir.
 - En cada vale, el almacenista ve la hora y el grupo de la clase de ese día.

@@ -1,0 +1,16 @@
+{% extends "personal/base.html" %}
+{% load static %}
+{% block estilos %}
+<link rel="stylesheet" href="{% static 'almacen/css/almacen.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'incidencias/css/incidencias.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'maquinas/css/maquinas.css' %}?v=1">
+{% endblock %}
+{% block navegacion %}
+<nav class="pestanas-almacen">
+    <a href="{% url 'personal:inicio' %}">Panel</a>
+    <a href="{% url 'maquinas:lista' %}" {% if seccion_activa == "maquinas" %}class="activa"{% endif %}>Máquinas</a>
+    <a href="{% url 'maquinas:mantenimiento' %}" {% if seccion_activa == "mantenimiento" %}class="activa"{% endif %}>Mantenimiento</a>
+    {% if puede_configurar %}<a href="{% url 'admin:maquinas_maquina_changelist' %}">Alta de máquinas</a>
+    <a href="{% url 'admin:maquinas_puntochecklist_changelist' %}">Puntos de checklist</a>{% endif %}
+</nav>
+{% endblock %}

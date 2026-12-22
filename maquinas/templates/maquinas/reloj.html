@@ -1,0 +1,24 @@
+{% extends "maquinas/base.html" %}
+{% block titulo %}Reloj de {{ maquina }}{% endblock %}
+{% block contenido %}
+<p class="nota"><a href="{% url 'maquinas:ficha' maquina.pk %}">← Volver a {{ maquina }}</a></p>
+<section class="tarjeta">
+    <h1>{% if reloj %}Cambiar reloj{% else %}Nuevo reloj{% endif %} de {{ maquina }}</h1>
+    <p class="nota">Escribe cada cuántas horas de uso, cada cuántos días, o ambos. Si pones los dos, vence lo que ocurra primero.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+        {% include "incidencias/_campo.html" with campo=form.tarea %}
+        <div class="campos">
+            {% include "incidencias/_campo.html" with campo=form.cada_horas %}
+            {% include "incidencias/_campo.html" with campo=form.cada_dias %}
+            {% include "incidencias/_campo.html" with campo=form.ultimo %}
+            {% include "incidencias/_campo.html" with campo=form.horas_previas %}
+        </div>
+        <p class="nota-chica">{{ form.horas_previas.help_text }}</p>
+        {% if form.en_todas %}<label class="casilla">{{ form.en_todas }} {{ form.en_todas.label }}</label>{% endif %}
+        {% if form.activo %}<label class="casilla">{{ form.activo }} Reloj en marcha</label>{% endif %}
+        <button type="submit" class="boton">Guardar reloj</button>
+    </form>
+</section>
+{% endblock %}

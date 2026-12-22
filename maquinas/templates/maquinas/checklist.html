@@ -1,0 +1,39 @@
+{% extends "maquinas/base.html" %}
+{% block titulo %}Revisión de {{ revision.maquina }}{% endblock %}
+{% block navegacion %}{% with seccion_activa="maquinas" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<p class="nota"><a href="{% url 'maquinas:ficha' revision.maquina_id %}">← Volver a {{ revision.maquina }}</a></p>
+<section class="tarjeta">
+    <h1>Revisión de {{ revision.maquina }}</h1>
+    <p class="nota">{{ respuestas|length }} puntos revisados, {% if malos %}<strong class="malo">{{ malos }} en MAL</strong>{% else %}todos BIEN{% endif %}.</p>
+    <dl class="datos">
+        <div><dt>Fecha de revisión</dt><dd>{{ revision.fecha|date:"d/m/Y" }}</dd></div>
+        <div><dt>Próxima revisión</dt><dd>{{ revision.proxima_fecha|date:"d/m/Y"|default:"—" }}</dd></div>
+        <div><dt>Quién revisó</dt><dd>{{ revision.reviso }}</dd></div>
+        <div><dt>Grado y grupo o cargo</dt><dd>{{ revision.cargo|default:"—" }}</dd></div>
+        <div><dt>Supervisor a cargo</dt><dd>{{ revision.supervisor|default:"—" }}</dd></div>
+        <div><dt>La guardó</dt><dd>{{ registrado_por }}, {{ revision.creado|date:"d/m/Y H:i" }}</dd></div>
+    </dl>
+    {% if revision.observaciones %}<p class="descripcion">{{ revision.observaciones|linebreaksbr }}</p>{% endif %}
+</section>
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>Ref.</th><th>Punto</th><th>Resultado</th><th>Observaciones</th><th>Incidencia</th></tr></thead>
+    {% regroup respuestas by seccion as partes %}
+    {% for parte in partes %}
+    <tbody>
+    <tr class="parte"><th colspan="5" scope="rowgroup">{{ parte.grouper }}</th></tr>
+    {% for r in parte.list %}
+    <tr>
+        <td>{{ r.referencia }}</td>
+        <td>{{ r.texto }}</td>
+        <td><span class="estado resultado-{{ r.resultado|lower }}">{{ r.get_resultado_display|upper }}</span>{% if r.grave %} <span class="estado prioridad-alta">Grave</span>{% endif %}</td>
+        <td>{{ r.observacion|default:"—" }}</td>
+        <td>{% if r.incidencia %}<a class="sin-corte" href="{% url 'incidencias:detalle' r.incidencia_id %}">{{ r.incidencia.folio }}</a>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}
