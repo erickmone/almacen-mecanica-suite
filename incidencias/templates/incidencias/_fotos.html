@@ -1,0 +1,4 @@
+<ul class="fotos">
+    {% for f in fotos %}<li><a href="{% url 'incidencias:foto' f.pk %}" target="_blank" rel="noopener"><img src="{% url 'incidencias:miniatura' f.pk %}" alt="Foto {{ forloop.counter }} de {{ incidencia.folio }}" loading="lazy"></a></li>
+    {% endfor %}
+</ul>

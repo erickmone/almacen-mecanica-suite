@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -16,7 +17,7 @@ from personal.tablas import respuesta_excel
 from . import servicios
 from .exportar import libro_de_incidencias
 from .forms import NuevaIncidenciaForm, SeguimientoForm
-from .models import Incidencia
+from .models import FotoIncidencia, Incidencia
 from .servicios import ErrorIncidencia, nombre_usuario
 
 
@@ -152,13 +153,20 @@ def excel(request):
 # ALTA Y SEGUIMIENTO
 # =================================================================
 
+def _avisar_fotos_perdidas(request, form):
+    """El navegador no conserva los archivos al regresar un formulario con error."""
+    if request.FILES and form.errors and "fotos" not in form.errors:
+        form.add_error("fotos", "Vuelve a elegir las fotos: no se conservan al corregir un dato.")
+
+
 @solo_incidencias
 def nueva(request):
-    form = NuevaIncidenciaForm(request.POST or None)
+    form = NuevaIncidenciaForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
-        incidencia = servicios.abrir(form.save(), request.user)
+        incidencia = servicios.abrir(form.save(), request.user, form.cleaned_data["fotos"])
         messages.success(request, f"Incidencia {incidencia.folio} registrada.")
         return redirect("incidencias:detalle", pk=incidencia.pk)
+    _avisar_fotos_perdidas(request, form)
     return render(request, "incidencias/nueva.html", {"form": form})
 
 
@@ -171,7 +179,7 @@ def detalle(request, pk):
         pk=pk,
     )
 
-    form = SeguimientoForm(request.POST or None, incidencia=incidencia)
+    form = SeguimientoForm(request.POST or None, request.FILES or None, incidencia=incidencia)
     if request.method == "POST" and form.is_valid():
         try:
             servicios.dar_seguimiento(incidencia, request.user, **form.cleaned_data)
@@ -181,12 +189,35 @@ def detalle(request, pk):
             messages.success(request, "Seguimiento guardado.")
         return redirect("incidencias:detalle", pk=incidencia.pk)
 
+    _avisar_fotos_perdidas(request, form)
+    # Las fotos del reporte van junto a la descripción; las demás, en el historial.
+    seguimientos = list(incidencia.seguimientos.select_related("usuario").prefetch_related("fotos"))
+
     return render(request, "incidencias/detalle.html", {
         "incidencia": incidencia,
         "creado_por": nombre_usuario(incidencia.creado_por) if incidencia.creado_por else "—",
         "asignado_a": nombre_usuario(incidencia.asignado_a),
-        "seguimientos": incidencia.seguimientos.select_related("usuario"),
+        "seguimientos": seguimientos,
+        "fotos_reporte": seguimientos[0].fotos.all() if seguimientos else [],
         "form": form,
         # El vale y el inventario son pantallas solo del almacén.
         "ve_almacen": tiene_rol(request.user, ALMACENISTA, ENCARGADO),
     })
+
+
+# =================================================================
+# FOTOS
+# =================================================================
+
+@solo_incidencias
+def foto(request, pk, miniatura=False):
+    """El archivo de una foto. No hay otra forma de abrirlo."""
+    guardada = get_object_or_404(FotoIncidencia, pk=pk)
+    archivo = guardada.miniatura if miniatura else guardada.imagen
+    try:
+        respuesta = FileResponse(archivo.open("rb"), content_type="image/jpeg")
+    except FileNotFoundError:
+        raise Http404("La foto ya no está en la carpeta de fotos.")
+    # Una foto no cambia, así que el celular puede guardarla un día.
+    respuesta["Cache-Control"] = "private, max-age=86400"
+    return respuesta

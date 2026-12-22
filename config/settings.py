@@ -146,6 +146,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Fotos de las incidencias. No se publican: las entrega una pantalla con permiso.
+# Respalda esta carpeta junto con db.sqlite3; ninguna sube a GitHub.
+MEDIA_ROOT = BASE_DIR / "fotos"
+
 # Panel del personal
 LOGIN_URL = "personal:entrar"
 LOGIN_REDIRECT_URL = "personal:inicio"

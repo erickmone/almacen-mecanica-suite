@@ -54,8 +54,8 @@ conservar tus alumnos, vales y materiales, usa tu base de datos actual:
 
 1. Haz una copia de `db.sqlite3` (por ejemplo `db_respaldo_2026-12-02.sqlite3`).
 2. Pon tu `db.sqlite3` en la carpeta del código nuevo (junto a `manage.py`).
-3. Ejecuta `pip install -r requirements.txt` (la fase 7 agrega `openpyxl`, que
-   crea los archivos de Excel) y después `python manage.py migrate`.
+3. Ejecuta `pip install -r requirements.txt` (agrega `openpyxl`, que crea los
+   archivos de Excel, y `Pillow`, que reduce las fotos) y después `python manage.py migrate`.
 4. Si aún no tienes cuenta, ejecuta `python manage.py createsuperuser`.
 
 ## Entrar desde el celular
@@ -168,6 +168,10 @@ lista de registros, que se puede filtrar y buscar.
 - **Seguimiento**: dentro de cada incidencia se cambia el estado, la prioridad o
   el responsable y se dejan comentarios. Todo queda en el historial. La fecha de
   resolución se guarda sola al pasarla a «Cerrado» y se quita al reabrirla.
+- **Fotos**: hasta 5 al crear la incidencia y hasta 5 en cada seguimiento, con la
+  cámara o de la galería. Se reducen solas y pierden los datos del celular, como
+  el lugar donde se tomaron. No se borran y solo las ve quien entra a incidencias.
+  Se guardan en la carpeta `fotos`, junto a `manage.py`.
 - **Automáticas**: al recibir un vale, cada material dañado o perdido abre su
   incidencia, ligada al vale, al alumno y a la máquina. También cada punto en MAL
   de un checklist.
@@ -210,5 +214,7 @@ python manage.py test
 ## Seguridad
 
 - `db.sqlite3` no se sube al repositorio: tiene datos de alumnos.
+- La carpeta `fotos` tampoco se sube. Al respaldar, copia `db.sqlite3` y `fotos`
+  juntas.
 - En la computadora del servidor define la variable `DJANGO_SECRET_KEY` con una
   clave propia; la que viene en el código es solo para desarrollo.

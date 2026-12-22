@@ -1,8 +1,14 @@
+import shutil
+import tempfile
+from io import BytesIO
+from pathlib import Path
 from unittest import mock
 
 from django.contrib.auth.models import Group, User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from almacen import servicios as almacen
 from almacen.servicios import ErrorAlmacen
@@ -14,7 +20,8 @@ from materiales.models import Material, SeccionMaterial
 from personal.roles import ACCESO_ESPECIAL, ALMACENISTA, ENCARGADO, PROFESOR
 
 from . import servicios
-from .models import Incidencia
+from .fotos import MAXIMO_POR_ENVIO
+from .models import FotoIncidencia, Incidencia
 from .servicios import ErrorIncidencia
 
 Estado = Incidencia.Estado
@@ -367,3 +374,100 @@ class AvisoTests(Base):
             )
         self.assertEqual(r.status_code, 302)
         self.assertTrue(Incidencia.objects.exists())
+
+
+class FotosTests(Base):
+
+    def setUp(self):
+        super().setUp()
+        self.carpeta = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.carpeta)
+        ajuste = override_settings(MEDIA_ROOT=self.carpeta)
+        ajuste.enable()
+        self.addCleanup(ajuste.disable)
+        self.client.force_login(self.usuario)
+
+    def archivo(self, ancho=3000, alto=2000, formato="JPEG", modo="RGB", **opciones):
+        salida = BytesIO()
+        Image.new(modo, (ancho, alto), "red").save(salida, formato, **opciones)
+        return SimpleUploadedFile(f"foto.{formato.lower()}", salida.getvalue())
+
+    def reportar(self, *fotos, **datos):
+        return self.client.post(reverse("incidencias:nueva"), {
+            "descripcion": "Fuga de aceite", "prioridad": "MEDIA", "fotos": fotos, **datos,
+        })
+
+    def archivos(self):
+        return [a for a in self.carpeta.rglob("*") if a.is_file()]
+
+    def abrir_imagen(self, foto, nombre="foto"):
+        respuesta = self.client.get(reverse(f"incidencias:{nombre}", args=[foto.pk]))
+        self.assertEqual(respuesta["Content-Type"], "image/jpeg")
+        return Image.open(BytesIO(b"".join(respuesta.streaming_content)))
+
+    def test_se_reducen_al_crear_la_incidencia(self):
+        self.reportar(self.archivo(), self.archivo(formato="PNG", modo="RGBA"))
+        incidencia = Incidencia.objects.get()
+        fotos = FotoIncidencia.objects.filter(seguimiento__incidencia=incidencia)
+        self.assertEqual(len(fotos), 2)
+        self.assertEqual(self.abrir_imagen(fotos[0]).size, (1600, 1067))
+        self.assertEqual(max(self.abrir_imagen(fotos[1], "miniatura").size), 400)
+        respuesta = self.client.get(reverse("incidencias:detalle", args=[incidencia.pk]))
+        self.assertContains(respuesta, "miniatura/", count=2)
+
+    def test_se_enderezan_y_pierden_los_datos_del_celular(self):
+        exif = Image.Exif()
+        exif[0x0112] = 6  # Girada, como la guarda un celular en vertical.
+        exif[0x010F] = "Celular"
+        self.reportar(self.archivo(800, 600, exif=exif))
+        imagen = self.abrir_imagen(FotoIncidencia.objects.get())
+        self.assertEqual(imagen.size, (600, 800))
+        self.assertFalse(dict(imagen.getexif()))
+
+    def test_seguimiento_solo_con_una_foto(self):
+        incidencia = self.abrir()
+        self.client.post(reverse("incidencias:detalle", args=[incidencia.pk]), {
+            "estado": incidencia.estado, "prioridad": incidencia.prioridad,
+            "asignado_a": "", "comentario": "", "fotos": [self.archivo()],
+        })
+        self.assertEqual(incidencia.seguimientos.count(), 2)
+        self.assertEqual(incidencia.seguimientos.last().fotos.count(), 1)
+
+    def test_rechaza_lo_que_no_es_foto(self):
+        respuesta = self.reportar(SimpleUploadedFile("foto.jpg", b"<script>alert(1)</script>"))
+        self.assertContains(respuesta, "no se pudo leer como foto")
+        self.assertFalse(Incidencia.objects.exists())
+        self.assertEqual(self.archivos(), [])
+
+    def test_limite_por_envio(self):
+        respuesta = self.reportar(*[self.archivo(50, 50) for _ in range(MAXIMO_POR_ENVIO + 1)])
+        self.assertContains(respuesta, "Sube hasta 5 fotos")
+        self.assertFalse(Incidencia.objects.exists())
+
+    def test_avisa_que_hay_que_elegirlas_otra_vez(self):
+        respuesta = self.reportar(self.archivo(50, 50), folio_vale="NO-EXISTE")
+        self.assertContains(respuesta, "Vuelve a elegir las fotos")
+
+    def test_solo_las_ve_quien_entra_a_incidencias(self):
+        self.reportar(self.archivo(50, 50))
+        foto = FotoIncidencia.objects.get()
+        for nombre in ("foto", "miniatura"):
+            url = reverse(f"incidencias:{nombre}", args=[foto.pk])
+            self.client.force_login(crear_usuario(f"profe-{nombre}", PROFESOR))
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.client.logout()
+            self.assertEqual(self.client.get(url).status_code, 302)
+
+    def test_si_falta_el_archivo_no_truena(self):
+        self.reportar(self.archivo(50, 50))
+        for archivo in self.archivos():
+            archivo.unlink()
+        url = reverse("incidencias:foto", args=[FotoIncidencia.objects.get().pk])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_si_falla_al_guardar_no_deja_archivos_sueltos(self):
+        with mock.patch.object(FotoIncidencia, "save", side_effect=RuntimeError):
+            with self.assertRaises(RuntimeError):
+                self.reportar(self.archivo(50, 50))
+        self.assertFalse(Incidencia.objects.exists())
+        self.assertEqual(self.archivos(), [])

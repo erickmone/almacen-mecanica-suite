@@ -4,6 +4,8 @@ Los datos son los del formato «Reporte de Incidencias» de Excel: problema,
 prioridad, fecha, creado por, asignado a, fecha de resolución y estado.
 """
 
+from uuid import uuid4
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -164,3 +166,33 @@ class Seguimiento(models.Model):
         verbose_name = "Seguimiento"
         verbose_name_plural = "Seguimientos"
         ordering = ["fecha", "id"]
+
+
+def _ruta_foto(foto, nombre):
+    return f"incidencias/{timezone.localdate():%Y/%m}/{uuid4().hex}.jpg"
+
+
+class FotoIncidencia(models.Model):
+    """Una foto del reporte o de un seguimiento. No se edita ni se borra.
+
+    Los archivos no tienen dirección pública: los entrega ``views.foto``, que
+    revisa el rol.
+    """
+
+    seguimiento = models.ForeignKey(
+        Seguimiento,
+        on_delete=models.CASCADE,
+        related_name="fotos",
+    )
+
+    imagen = models.FileField(upload_to=_ruta_foto)
+
+    miniatura = models.FileField(upload_to=_ruta_foto)
+
+    def __str__(self):
+        return f"Foto {self.pk} de {self.seguimiento.incidencia}"
+
+    class Meta:
+        verbose_name = "Foto"
+        verbose_name_plural = "Fotos"
+        ordering = ["id"]
