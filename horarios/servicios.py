@@ -15,7 +15,10 @@ from .models import Clase
 # =================================================================
 
 def _se_empalman(a, b):
-    """Misma hora y mismo profesor o área, en periodos que coinciden en fechas."""
+    """Mismo profesor a la misma hora, en periodos que coinciden en fechas.
+
+    Compartir área no es empalme: dos grupos pueden trabajar juntos.
+    """
     pa, pb = a.materia.periodo, b.materia.periodo
     return (
         a.pk != b.pk
@@ -24,17 +27,8 @@ def _se_empalman(a, b):
         and b.hora_inicio < a.hora_fin
         and pa.fecha_inicio <= pb.fecha_fin
         and pb.fecha_inicio <= pa.fecha_fin
-        and (a.profesor_id == b.profesor_id or bool(set(a.areas) & set(b.areas)))
+        and a.profesor_id == b.profesor_id
     )
-
-
-def _motivo(a, b):
-    motivos = []
-    if a.profesor_id == b.profesor_id:
-        motivos.append("mismo profesor")
-    if set(a.areas) & set(b.areas):
-        motivos.append("misma área")
-    return " y ".join(motivos)
 
 
 def empalmes(clases):
@@ -50,7 +44,7 @@ def empalmes(clases):
         if clase.materia.periodo.cerrado or not clase.materia.activa:
             continue
         choques = [
-            f"{otra} ({_motivo(clase, otra)})"
+            str(otra)
             for otra in por_dia[clase.dia]
             if _se_empalman(clase, otra)
         ]
@@ -64,13 +58,14 @@ def empalmes(clases):
 # =================================================================
 
 @transaction.atomic
-def guardar(clase):
+def guardar(clase, areas):
     """Guarda la clase. Regresa True si agregó al profesor a su materia.
 
     Si la materia tiene lista de profesores, el vale solo acepta a los de la
     lista; sin esto el alumno no podría elegir al profesor que da la clase.
     """
     clase.save()
+    clase.areas.set(areas)
     profesores = clase.materia.profesores
     if profesores.exists() and not profesores.filter(pk=clase.profesor_id).exists():
         profesores.add(clase.profesor)
@@ -97,8 +92,11 @@ def _horas_ocupadas(clases):
 
 
 def uso_por_nivel(clases):
-    """Horas programadas por semana de cada nivel y ocupación de cada día."""
-    clases = list(clases)
+    """Horas programadas por semana de cada nivel y ocupación de cada día.
+
+    Las clases que solo usan salón no cuentan como uso del taller.
+    """
+    clases = [c for c in clases if c.usa_taller]
     por_celda = defaultdict(float)
     por_dia = defaultdict(list)
     con_clases = set()

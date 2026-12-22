@@ -147,8 +147,10 @@ color por nivel y filtros por periodo, nivel, área y profesor.
 
 - **Nueva clase**: elige materia, profesor, grupo, día, horas y áreas. Si la
   clase se da varios días, usa «Guardar y agregar otra» y cambia solo el día.
-- **Empalmes**: si dos clases coinciden en hora y comparten profesor o área, se
-  guardan igual, pero salen marcadas con ⚠.
+- **Empalmes**: si un profesor tiene dos clases a la misma hora, se guardan
+  igual, pero salen marcadas con ⚠. Compartir área no es empalme.
+- **Áreas y salones**: ahí se agregan o se cambian de nombre. En los salones,
+  desmarca «Cuenta como uso del taller». Las áreas no se borran, se desactivan.
 - **Uso por nivel**: horas programadas por semana de cada nivel y horas en que
   el taller está ocupado cada día.
 - **Periodos**: «Cerrar…» muestra las materias, las clases y los vales

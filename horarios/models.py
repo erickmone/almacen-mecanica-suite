@@ -10,14 +10,39 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
-from maquinas.models import Maquina
 
+class Area(models.Model):
+    """Lugar donde se da una clase: tornos, soldadura, un salón, etc.
 
-# Las áreas del taller son los mismos tipos que ya tienen las máquinas.
-AREAS = [
-    (valor, "Otra área" if valor == Maquina.Tipo.OTRA else titulo)
-    for valor, titulo in Maquina.Tipo.choices
-]
+    El encargado las administra. No se borran: se desactivan, para que las
+    clases que ya las usan conserven su dato.
+    """
+
+    nombre = models.CharField(max_length=60, unique=True)
+
+    es_taller = models.BooleanField(
+        "Cuenta como uso del taller",
+        default=True,
+        help_text=(
+            "Desmárcala en los salones: las clases que solo usan salón salen en "
+            "el horario, pero no suman horas de uso del taller."
+        ),
+    )
+
+    orden = models.PositiveSmallIntegerField(default=10)
+
+    activa = models.BooleanField(
+        default=True,
+        help_text="Desmárcala para que ya no se pueda elegir en clases nuevas.",
+    )
+
+    def __str__(self):
+        return self.nombre
+
+    class Meta:
+        verbose_name = "Área"
+        verbose_name_plural = "Áreas"
+        ordering = ["orden", "nombre"]
 
 
 class ClaseQuerySet(models.QuerySet):
@@ -32,7 +57,9 @@ class ClaseQuerySet(models.QuerySet):
         )
 
     def con_datos(self):
-        return self.select_related("materia__periodo__nivel", "profesor")
+        return self.select_related(
+            "materia__periodo__nivel", "profesor"
+        ).prefetch_related("areas")
 
 
 class Clase(models.Model):
@@ -70,10 +97,10 @@ class Clase(models.Model):
 
     hora_fin = models.TimeField("Termina")
 
-    areas = models.JSONField(
-        "Áreas que usa",
-        default=list,
-        help_text="Lista de tipos de máquina (ver AREAS).",
+    areas = models.ManyToManyField(
+        Area,
+        related_name="clases",
+        verbose_name="Áreas que usa",
     )
 
     objects = ClaseQuerySet.as_manager()
@@ -101,8 +128,11 @@ class Clase(models.Model):
 
     @property
     def areas_texto(self):
-        titulos = dict(AREAS)
-        return ", ".join(titulos.get(a, a) for a in self.areas)
+        return ", ".join(a.nombre for a in self.areas.all())
+
+    @property
+    def usa_taller(self):
+        return any(a.es_taller for a in self.areas.all())
 
     def __str__(self):
         grupo = f" {self.grupo}" if self.grupo else ""

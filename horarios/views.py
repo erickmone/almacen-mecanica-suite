@@ -13,7 +13,7 @@ from personal.roles import ENCARGADO, PROFESOR, ROLES_HORARIO, tiene_rol
 
 from . import servicios
 from .forms import ClaseForm
-from .models import AREAS, Clase
+from .models import Area, Clase
 
 
 def solo_con_rol(*roles):
@@ -129,7 +129,7 @@ def semana(request):
     periodo = _periodo_elegido(request)
     nivel = _entero(request.GET.get("nivel"))
     profesor = _entero(request.GET.get("profesor"))
-    area = request.GET.get("area", "")
+    area = _entero(request.GET.get("area"))
 
     clases = _clases_de(periodo)
     sin_ligar = False
@@ -143,11 +143,9 @@ def semana(request):
         clases = clases.filter(materia__periodo__nivel=nivel)
     if profesor:
         clases = clases.filter(profesor=profesor)
+    if area:
+        clases = clases.filter(areas=area)
     clases = list(clases)
-    if area in dict(AREAS):
-        clases = [c for c in clases if area in c.areas]
-    else:
-        area = ""
 
     choques = servicios.empalmes(clases) if permisos["ve_todo"] else {}
     for clase in clases:
@@ -164,7 +162,7 @@ def semana(request):
         "periodos": Periodo.objects.select_related("nivel"),
         "niveles": Nivel.objects.filter(activo=True),
         "profesores": Profesor.objects.filter(clases__isnull=False).distinct(),
-        "areas": AREAS,
+        "areas": Area.objects.filter(clases__isnull=False).distinct(),
         "filtros": {"nivel": nivel, "profesor": profesor, "area": area},
         "hay_filtros": any((periodo, nivel, profesor, area)),
     })
@@ -176,7 +174,7 @@ def semana(request):
 
 def _guardar(request, form, texto):
     clase = form.save(commit=False)
-    agregado = servicios.guardar(clase)
+    agregado = servicios.guardar(clase, form.cleaned_data["areas"])
     messages.success(request, f"{texto}: {clase}.")
     if agregado:
         messages.success(
@@ -187,7 +185,7 @@ def _guardar(request, form, texto):
     choques = servicios.empalmes([clase]).get(clase.pk)
     if choques:
         messages.warning(
-            request, f"La clase se guardó, pero se empalma con: {'; '.join(choques)}."
+            request, f"La clase se guardó, pero {clase.profesor} también tiene: {'; '.join(choques)}."
         )
     return clase
 
@@ -207,7 +205,7 @@ def nueva(request):
     if modelo:
         inicial = {
             "materia": modelo.materia_id, "profesor": modelo.profesor_id,
-            "grupo": modelo.grupo, "areas": modelo.areas,
+            "grupo": modelo.grupo, "areas": list(modelo.areas.all()),
             "hora_inicio": modelo.hora_inicio, "hora_fin": modelo.hora_fin,
         }
     form = ClaseForm(request.POST or None, initial=inicial)

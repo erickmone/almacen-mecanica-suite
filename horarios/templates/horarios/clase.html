@@ -20,6 +20,7 @@
             {% include "incidencias/_campo.html" with campo=form.hora_fin %}
         </div>
         <div class="casillas">{% include "incidencias/_campo.html" with campo=form.areas %}</div>
+        <p class="nota">¿Falta un salón o un área? <a href="{% url 'admin:horarios_area_add' %}">Agrégala aquí</a> y vuelve a esta pantalla.</p>
         <div class="botones">
             <button type="submit" class="boton chico">Guardar</button>
             {% if not clase %}<button type="submit" name="otra" value="1" class="boton chico secundario">Guardar y agregar otra</button>{% endif %}

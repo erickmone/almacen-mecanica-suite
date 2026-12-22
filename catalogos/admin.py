@@ -116,7 +116,7 @@ def copiar_materias(origen, destino):
     """
     existentes = set(destino.materias.values_list("nombre", flat=True))
     copiadas = 0
-    for materia in origen.materias.filter(activa=True).prefetch_related("profesores", "clases"):
+    for materia in origen.materias.filter(activa=True).prefetch_related("profesores", "clases__areas"):
         if materia.nombre in existentes:
             continue
         nueva = Materia.objects.create(
@@ -126,18 +126,16 @@ def copiar_materias(origen, destino):
             usa_taller=materia.usa_taller,
         )
         nueva.profesores.set(materia.profesores.all())
-        Clase.objects.bulk_create(
-            Clase(
+        for clase in materia.clases.all():
+            copia = Clase.objects.create(
                 materia=nueva,
                 profesor_id=clase.profesor_id,
                 grupo=clase.grupo,
                 dia=clase.dia,
                 hora_inicio=clase.hora_inicio,
                 hora_fin=clase.hora_fin,
-                areas=clase.areas,
             )
-            for clase in materia.clases.all()
-        )
+            copia.areas.set(clase.areas.all())
         copiadas += 1
     return copiadas
 

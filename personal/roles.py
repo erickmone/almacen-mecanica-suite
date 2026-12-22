@@ -46,6 +46,8 @@ PERMISOS_POR_ROL = {
         + _todos("avisos", "destinatario")
         + ["avisos.view_aviso"]
         + _ver("incidencias", "incidencia")
+        # Las áreas no se borran, se desactivan.
+        + ["horarios.add_area", "horarios.change_area", "horarios.view_area"]
     ),
     ALMACENISTA: (
         _ver("catalogos", *CATALOGOS)

@@ -13,7 +13,7 @@ from personal.roles import ACCESO_ESPECIAL, ALMACENISTA, ENCARGADO, PROFESOR
 from vales.models import Vale
 
 from . import servicios
-from .models import Clase
+from .models import Area, Clase
 from .views import _acomodar
 
 
@@ -35,13 +35,18 @@ class Base(TestCase):
             fecha_fin=hoy + timedelta(days=hasta), **extra,
         )
 
-    def crear_clase(self, inicio=8, fin=10, dia=0, areas=("TORNO",), **extra):
+    def crear_clase(self, inicio=8, fin=10, dia=0, areas=("Torno",), **extra):
         extra.setdefault("materia", self.materia)
         extra.setdefault("profesor", self.ana)
         extra.setdefault("grupo", "5.º A")
-        return Clase.objects.create(
-            dia=dia, hora_inicio=time(inicio), hora_fin=time(fin), areas=list(areas), **extra
+        clase = Clase.objects.create(
+            dia=dia, hora_inicio=time(inicio), hora_fin=time(fin), **extra
         )
+        clase.areas.set(Area.objects.filter(nombre__in=areas))
+        return clase
+
+    def area(self, nombre="Torno"):
+        return Area.objects.get(nombre=nombre)
 
     def entrar(self, rol, nombre="persona"):
         usuario = User.objects.create_user(nombre, password="clave-segura-123")
@@ -52,7 +57,7 @@ class Base(TestCase):
     def datos(self, **cambios):
         return {
             "materia": self.materia.pk, "profesor": self.ana.pk, "grupo": "5.º A",
-            "dia": 0, "hora_inicio": "08:00", "hora_fin": "10:00", "areas": ["TORNO"],
+            "dia": 0, "hora_inicio": "08:00", "hora_fin": "10:00", "areas": [self.area().pk],
             **cambios,
         }
 
@@ -70,21 +75,17 @@ class Base(TestCase):
 
 class EmpalmesTests(Base):
 
-    def test_por_profesor_y_por_area(self):
+    def test_solo_por_profesor(self):
         a = self.crear_clase()
         misma_area = self.crear_clase(9, 11, profesor=self.luis, grupo="B")
-        mismo_profesor = self.crear_clase(9, 11, areas=["SOLDADORA"], grupo="C")
+        mismo_profesor = self.crear_clase(9, 11, areas=["Soldadora"], grupo="C")
         r = servicios.empalmes([a, misma_area, mismo_profesor])
-        self.assertEqual(len(r[a.pk]), 2)
-        self.assertIn("misma área", r[misma_area.pk][0])
-        self.assertIn("mismo profesor", r[mismo_profesor.pk][0])
-        self.assertEqual(len(r[misma_area.pk]), 1)
+        self.assertEqual(r, {a.pk: [str(mismo_profesor)], mismo_profesor.pk: [str(a)]})
 
     def test_no_hay_empalme(self):
         a = self.crear_clase()
         self.crear_clase(10, 12, grupo="seguida")
         self.crear_clase(dia=1, grupo="otro día")
-        self.crear_clase(profesor=self.luis, areas=["FRESADORA"], grupo="nada en común")
         cerrado = self.crear_periodo(self.tsu, "Cerrado", cerrado=True)
         futuro = self.crear_periodo(self.tsu, "Futuro", 101, 200)
         for periodo in (cerrado, futuro):
@@ -111,6 +112,12 @@ class UsoTests(Base):
         self.assertEqual(horas, {"BT": 6, "TSU": 4, "ING": 0, "CC": 0})
         self.assertEqual(uso["ocupado_por_dia"], [5, 0, 4, 0, 0, 0])
         self.assertEqual(uso["total"], 10)
+
+    def test_el_salon_no_cuenta_como_taller(self):
+        self.crear_clase(8, 10, areas=["Salón"])
+        self.crear_clase(10, 11, areas=["Salón", "Torno"])
+        uso = servicios.uso_por_nivel(Clase.objects.con_datos())
+        self.assertEqual((uso["total"], uso["ocupado_total"]), (1, 1))
 
     def test_sin_clases(self):
         self.assertEqual(servicios.uso_por_nivel([])["ocupado_total"], 0)
@@ -143,7 +150,7 @@ class PantallasTests(Base):
             reverse("horarios:nueva"), self.datos(grupo="B"), follow=True
         )
         self.assertEqual(Clase.objects.count(), 2)
-        self.assertContains(r, "se empalma con")
+        self.assertContains(r, "Ana Prueba también tiene")
         self.assertContains(r, "2 clases con empalme")
 
     def test_datos_invalidos(self):
@@ -165,7 +172,7 @@ class PantallasTests(Base):
             reverse("horarios:nueva"), self.datos(otra="1"), follow=True
         )
         inicial = r.context["form"].initial
-        self.assertEqual((inicial["grupo"], inicial["areas"]), ("5.º A", ["TORNO"]))
+        self.assertEqual((inicial["grupo"], inicial["areas"]), ("5.º A", [self.area()]))
         self.assertNotIn("dia", inicial)
 
     def test_profesor_se_agrega_a_su_materia_solo_si_hay_lista(self):
@@ -200,10 +207,10 @@ class PantallasTests(Base):
     def test_filtros(self):
         self.entrar(ALMACENISTA)
         torno = self.crear_clase()
-        soldar = self.crear_clase(areas=["SOLDADORA"], profesor=self.luis, grupo="B")
+        soldar = self.crear_clase(areas=["Soldadora"], profesor=self.luis, grupo="B")
         url = reverse("horarios:semana")
         for filtro, esperado in (
-            ({"area": "TORNO"}, [torno]),
+            ({"area": self.area().pk}, [torno]),
             ({"profesor": self.luis.pk}, [soldar]),
             ({"nivel": self.tsu.pk}, []),
             ({"nivel": "x", "area": "x", "periodo": "x"}, [torno, soldar]),
@@ -289,7 +296,7 @@ class CierreTests(Base):
         copiar_materias(self.periodo, nuevo)
         copiar_materias(self.periodo, nuevo)
         copia = Clase.objects.get(materia__periodo=nuevo)
-        for campo in ("profesor", "grupo", "dia", "hora_inicio", "hora_fin", "areas"):
+        for campo in ("profesor", "grupo", "dia", "hora_inicio", "hora_fin", "areas_texto"):
             self.assertEqual(getattr(copia, campo), getattr(clase, campo))
 
     def test_materia_con_clases_no_se_borra(self):
@@ -331,3 +338,33 @@ class ClaseDelValeTests(Base):
         self.assertEqual(
             self.client.get(reverse("almacen:vale", args=[vale.pk])).status_code, 200
         )
+
+
+class AreasTests(Base):
+
+    def test_encargado_agrega_un_salon_y_lo_usa(self):
+        self.entrar(ENCARGADO)
+        r = self.client.post(
+            reverse("admin:horarios_area_add"), {"nombre": "Salón 12", "orden": 7, "activa": "on"}
+        )
+        self.assertEqual(r.status_code, 302)
+        salon = self.area("Salón 12")
+        self.assertFalse(salon.es_taller)
+        self.client.post(reverse("horarios:nueva"), self.datos(areas=[salon.pk]))
+        self.assertEqual(Clase.objects.get().areas_texto, "Salón 12")
+
+    def test_no_se_borran_ni_las_cambia_el_almacenista(self):
+        borrar = reverse("admin:horarios_area_delete", args=[self.area().pk])
+        self.entrar(ENCARGADO)
+        self.assertEqual(self.client.post(borrar, {"post": "yes"}).status_code, 403)
+        self.entrar(ALMACENISTA, "otro")
+        self.assertEqual(self.client.get(reverse("admin:horarios_area_add")).status_code, 403)
+
+    def test_desactivada_solo_sigue_en_las_clases_que_la_usan(self):
+        self.entrar(ENCARGADO)
+        clase = self.crear_clase()
+        Area.objects.filter(nombre="Torno").update(activa=False)
+        nueva = self.client.get(reverse("horarios:nueva")).context["form"]
+        editar = self.client.get(reverse("horarios:editar", args=[clase.pk])).context["form"]
+        self.assertNotIn(self.area(), nueva.fields["areas"].queryset)
+        self.assertIn(self.area(), editar.fields["areas"].queryset)

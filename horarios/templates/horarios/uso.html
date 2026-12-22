@@ -4,7 +4,7 @@
 {% block contenido %}
 <section class="encabezado">
     <h1>Uso del taller por nivel</h1>
-    <p class="nota">Horas programadas por semana según el horario.</p>
+    <p class="nota">Horas programadas por semana según el horario. Las clases que solo usan salón no cuentan.</p>
 </section>
 <form method="get" class="filtros-form tarjeta secundaria">
     {% include "horarios/_periodo.html" %}
@@ -34,6 +34,6 @@
 </div>
 <p class="nota">«Taller ocupado» cuenta una sola vez las horas en que hay varias clases al mismo tiempo, por eso puede ser menor que la suma de los niveles ({{ uso.total|floatformat }} h).</p>
 {% else %}
-<p class="vacio">No hay clases {% if periodo %}en este periodo{% else %}en los periodos vigentes{% endif %}.</p>
+<p class="vacio">No hay clases que usen el taller {% if periodo %}en este periodo{% else %}en los periodos vigentes{% endif %}.</p>
 {% endif %}
 {% endblock %}

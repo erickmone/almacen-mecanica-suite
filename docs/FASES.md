@@ -9,7 +9,7 @@ Al terminar una fase, el sistema queda usable.
 | 2. Almacén e inventario | Pantalla del almacenista para preparar, entregar (asignando la máquina) y recibir; "Mis vales" para el alumno; existencias y movimientos | Hecha |
 | 3. Bot de avisos | Telegram: vale nuevo, resumen de las 20:00, destinatarios administrables; WhatsApp después | Hecha |
 | 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Hecha |
-| 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Hecha (en revisión) |
+| 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Hecha |
 | 6. Máquinas y mantenimiento | Fichas, checklists de tornos, taladros fresadores y fresadoras, relojes por horas de uso, incidencia por punto en MAL | Pendiente |
 | 7. Cortes de administrador | Estadísticas, filtros por periodo, exportación a Excel y PDF | Pendiente |
 
@@ -50,6 +50,11 @@ Al terminar una fase, el sistema queda usable.
   día. Solo el encargado cambia el horario; el profesor ve solo sus clases.
   Pendiente para la fase 6: registrar si la clase se impartió y las horas
   reales por máquina. Fuera por ahora: horario para alumnos.
+
+- 2026-12-21 (ajuste a la fase 5): dos clases en la misma área a la misma hora no
+  son empalme; solo se avisa cuando coincide el profesor. Las áreas son un
+  catálogo que administra el encargado e incluye salones, que no suman horas de
+  uso del taller.
 
 ## Preguntas abiertas
 

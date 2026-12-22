@@ -10,6 +10,7 @@
     <a href="{% url 'horarios:semana' %}" {% if seccion_activa == "semana" %}class="activa"{% endif %}>{% if ve_todo %}Horario{% else %}Mis clases{% endif %}</a>
     {% if puede_editar %}<a href="{% url 'horarios:nueva' %}" {% if seccion_activa == "nueva" %}class="activa"{% endif %}>Nueva clase</a>{% endif %}
     {% if ve_todo %}<a href="{% url 'horarios:uso' %}" {% if seccion_activa == "uso" %}class="activa"{% endif %}>Uso por nivel</a>{% endif %}
-    {% if puede_editar %}<a href="{% url 'horarios:periodos' %}" {% if seccion_activa == "periodos" %}class="activa"{% endif %}>Periodos</a>{% endif %}
+    {% if puede_editar %}<a href="{% url 'horarios:periodos' %}" {% if seccion_activa == "periodos" %}class="activa"{% endif %}>Periodos</a>
+    <a href="{% url 'admin:horarios_area_changelist' %}">Áreas y salones</a>{% endif %}
 </nav>
 {% endblock %}

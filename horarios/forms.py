@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from catalogos.models import Materia, Profesor
 
-from .models import AREAS, Clase
+from .models import Area, Clase
 
 
 class CampoMateria(forms.ModelChoiceField):
@@ -15,9 +15,9 @@ class CampoMateria(forms.ModelChoiceField):
 class ClaseForm(forms.ModelForm):
 
     materia = CampoMateria(queryset=None, empty_label="Elige la materia")
-    areas = forms.MultipleChoiceField(
+    areas = forms.ModelMultipleChoiceField(
         label="Áreas que usa",
-        choices=AREAS,
+        queryset=None,
         widget=forms.CheckboxSelectMultiple,
         error_messages={"required": "Marca al menos un área."},
     )
@@ -57,6 +57,8 @@ class ClaseForm(forms.ModelForm):
         self.fields["profesor"].queryset = Profesor.objects.filter(
             Q(activo=True) | Q(pk=self.instance.profesor_id)
         )
+        usadas = self.instance.areas.values("pk") if self.instance.pk else []
+        self.fields["areas"].queryset = Area.objects.filter(Q(activa=True) | Q(pk__in=usadas))
         self.fields["profesor"].empty_label = "Elige al profesor"
 
     def clean_grupo(self):
