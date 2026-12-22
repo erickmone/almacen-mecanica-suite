@@ -23,7 +23,7 @@
     {% if revision.observaciones %}<p class="descripcion">{{ revision.observaciones|linebreaksbr }}</p>{% endif %}
 </section>
 <div class="tabla-envoltura">
-<table class="tabla">
+<table class="tabla puntos">
     <thead><tr><th>Ref.</th><th>Punto</th><th>Resultado</th><th>Observaciones</th><th>Incidencia</th></tr></thead>
     {% regroup respuestas by seccion as partes %}
     {% for parte in partes %}

@@ -14,7 +14,7 @@
     {% endfor %}
 </section>
 
-<div class="dos-columnas">
+<div class="dos-columnas graficas">
     <section class="tarjeta secundaria">
         <h2>Por prioridad</h2>
         {% for p in por_prioridad %}
@@ -28,6 +28,7 @@
     <section class="tarjeta secundaria">
         <h2>Por responsable</h2>
         {% if por_responsable %}
+        <div class="tabla-envoltura">
         <table class="tabla">
             <thead><tr><th>Responsable</th><th>Asignadas</th><th>Cerradas</th></tr></thead>
             <tbody>
@@ -36,6 +37,7 @@
             {% endfor %}
             </tbody>
         </table>
+        </div>
         {% else %}
         <p class="nota">Aún no hay incidencias asignadas.</p>
         {% endif %}

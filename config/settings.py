@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 
+from .red import hosts_permitidos
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -32,11 +34,14 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
+# La dirección de esta computadora en la red se reconoce sola. Si hace falta
+# otra, se escribe en hosts_permitidos.txt, junto a manage.py (no sube a Git).
+ALLOWED_HOSTS = hosts_permitidos(
+    BASE_DIR / "hosts_permitidos.txt",
     "127.0.0.1",
     "localhost",
     "192.168.0.230",
-]
+)
 
 
 # Application definition

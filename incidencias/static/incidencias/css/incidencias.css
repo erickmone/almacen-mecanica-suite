@@ -30,3 +30,4 @@ a.dato:hover { border-color: #0f766e; }
 .historial { list-style: none; display: grid; gap: 14px; font-size: 14px; }
 .historial li { border-left: 3px solid #99f6e4; padding-left: 12px; overflow-wrap: anywhere; }
 .historial .cambios { font-weight: 600; }
+.graficas .tabla td a { white-space: normal; }

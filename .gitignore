@@ -11,6 +11,7 @@ venv/
 
 # Configuración privada
 .env
+hosts_permitidos.txt
 *.log
 staticfiles/
 

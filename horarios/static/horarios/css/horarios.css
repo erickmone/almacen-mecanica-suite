@@ -35,3 +35,32 @@ a.clase:hover, a.clase:focus { outline: 2px solid var(--borde, #6b7280); outline
 .relleno { display: block; height: 100%; background: var(--borde, #6b7280); }
 .cifra { text-align: right; color: #4b5563; }
 .fila-total td { background: #f8fafc; }
+
+/* Celular: un día a la vez, con cada clase a todo lo ancho. */
+.por-dia { display: none; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+    .por-semana { display: none; }
+    .por-dia { display: block; }
+    .dias { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; position: sticky; top: 0; z-index: 2; padding: 8px 0; background: #f4f6f8; }
+    .dia-boton { position: relative; margin: 0; padding: 8px 0; text-align: center; font-size: 15px; background: white; border: 1px solid #d1d5db; border-radius: 10px; cursor: pointer; }
+    .dia-boton input { position: absolute; inset: 0; opacity: 0; }
+    .dia-boton small { display: block; font-size: 12px; font-weight: 400; color: #6b7280; }
+    .dia-boton:has(:checked) { background: #0f766e; border-color: #0f766e; color: white; }
+    .dia-boton:has(:checked) small { color: #ccfbf1; }
+    .dia-boton:has(:focus-visible) { outline: 3px solid #5eead4; }
+    .clases-dia { display: none; }
+    .por-dia:has([value="0"]:checked) [data-dia="0"],
+    .por-dia:has([value="1"]:checked) [data-dia="1"],
+    .por-dia:has([value="2"]:checked) [data-dia="2"],
+    .por-dia:has([value="3"]:checked) [data-dia="3"],
+    .por-dia:has([value="4"]:checked) [data-dia="4"],
+    .por-dia:has([value="5"]:checked) [data-dia="5"] { display: block; }
+    .clases-dia .subtitulo { margin: 10px 0; }
+    .clase-tarjeta { display: grid; gap: 3px; margin-bottom: 10px; padding: 12px 14px; font-size: 15px; line-height: 1.35; color: #1f2937; text-decoration: none; background: var(--fondo, #f3f4f6); border-left: 5px solid var(--borde, #6b7280); border-radius: 10px; overflow-wrap: anywhere; }
+    .clase-tarjeta .hora { font-size: 14px; font-weight: 600; }
+    .clase-tarjeta strong { font-size: 17px; }
+    .clase-tarjeta .choque { font-size: 14px; }
+    .barra-uso { grid-template-columns: 1fr auto; gap: 4px 10px; }
+    .barra-uso .riel { grid-column: 1 / -1; grid-row: 2; }
+}

@@ -78,6 +78,12 @@ Al terminar una fase, el sistema queda usable.
   navegador. Pendiente: envío automático del corte, fotos y cortes para
   profesores.
 
+- 2026-12-21 (mejoras, entrega 1): el panel del personal se adapta al celular. El
+  horario muestra un día a la vez y las tablas que no caben se ven como tarjetas.
+  La dirección de la computadora se reconoce sola (`config/red.py`). Quedan fuera
+  las pantallas de Administración de Django. Siguen la entrega 2, fotos en las
+  incidencias, y la entrega 3, adeudos de alumnos.
+
 ## Preguntas abiertas
 
 - ¿Cada cuántas horas o días toca cada mantenimiento? (faltan los intervalos)

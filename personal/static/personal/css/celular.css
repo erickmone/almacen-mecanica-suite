@@ -1,0 +1,90 @@
+/* El panel en el celular. Se carga al final para ajustar lo de cada módulo. */
+.boton.ver-filtros { display: none; }
+
+@media (max-width: 760px) {
+    .barra { padding: 12px 16px; gap: 12px; }
+    .barra .marca { flex: none; }
+    .sesion { min-width: 0; }
+    .sesion .quien { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sesion .enlace { padding: 8px 0; }
+    .contenido { padding: 20px 12px 40px; }
+    .contenido > .tarjeta, .contenido > form > .tarjeta, .dos-columnas .tarjeta { margin-bottom: 16px; padding: 16px; }
+    h1 { font-size: 23px; overflow-wrap: anywhere; }
+
+    /* Más de una fila de pestañas taparía la pantalla: se deslizan de lado. */
+    .pestanas-almacen { flex-wrap: nowrap; padding: 0 8px; }
+    .pestanas-almacen a { padding: 13px 12px; font-size: 15px; }
+
+    /* 16 px: con letra más chica, el iPhone acerca la pantalla al escribir. */
+    input[type], select, textarea,
+    .campo input[type], .campo textarea, .tarjeta input[type=text] { font-size: 16px; }
+    input[type]:not([type=checkbox]):not([type=radio]), select { min-height: 44px; }
+    input[type=checkbox], input[type=radio] { width: 20px; height: 20px; flex: none; }
+    .campo > select, .campo > input[type]:not([type=checkbox]) { width: 100%; }
+    .casilla, .casillas .campo > div label { min-height: 40px; display: flex; align-items: center; gap: 8px; }
+    .boton.chico { min-height: 44px; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+    .filtro { padding: 11px 15px; }
+    .paginas a, .acciones a { padding: 10px 0; }
+    .nota-chica { font-size: 13px; }
+    .tabla td:first-child a, .tabla td a { white-space: normal; }
+
+    .buscador { width: 100%; }
+    .encabezado > .buscador input { flex: 1; width: auto; max-width: none; min-width: 0; }
+    .dos-columnas, .cortes { grid-template-columns: minmax(0, 1fr); }
+    .resumen { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+    .dato { padding: 12px; }
+    .dato strong { font-size: 22px; overflow-wrap: anywhere; }
+    .datos { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+    .datos dd { overflow-wrap: anywhere; }
+    .fila-form input { min-width: 0; flex-basis: 100%; }
+    .fila-form .boton { flex: 1; }
+
+    .boton.chico.ver-filtros { display: flex; width: 100%; margin-bottom: 12px; }
+    .filtros-form > div { flex: 1 1 100%; }
+    .filtros-form select, .filtros-form input[type] { width: 100%; max-width: none; }
+    .filtros-form.plegable:not(.abierto) { display: none; }
+
+    /* En incidencias, la lista va antes que las gráficas. */
+    .contenido:has(> .graficas) { display: flex; flex-direction: column; }
+    .contenido > .graficas { order: 1; margin-top: 20px; }
+
+    /* Checklist: BIEN y MAL a todo lo ancho. */
+    .punto-checklist .opcion { flex: 1 1 40%; justify-content: center; min-height: 48px; }
+    .punto-checklist .opciones input[type=text] { flex: 1 1 100%; }
+    .reloj, .linea .crece { min-width: 0; flex-basis: 100%; }
+    .reloj-fila .de-maquina { flex-basis: 100%; }
+
+    /* Tablas que no caben (celular.js pone la clase y los títulos). */
+    .tabla-envoltura:has(> .en-tarjetas) { overflow: visible; border: 0; border-radius: 0; }
+    .en-tarjetas, .en-tarjetas tbody, .en-tarjetas tr, .en-tarjetas td, .en-tarjetas .parte th { display: block; }
+    .en-tarjetas { background: none; font-size: 15px; }
+    .en-tarjetas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .en-tarjetas tbody tr { position: relative; margin-bottom: 10px; padding: 6px 14px; background: white; border: 1px solid #e5e7eb; border-radius: 12px; }
+    .en-tarjetas tbody tr.atrasado { background: #fff7ed; border-color: #fdba74; }
+    .en-tarjetas tbody tr.parte { margin-top: 18px; padding: 0; background: none; border: 0; }
+    .en-tarjetas .parte th { padding: 4px 2px; background: none; border: 0; font-size: 16px; white-space: normal; }
+    .en-tarjetas tbody td { position: relative; min-height: 46px; padding: 11px 0 8px 41%; border: 0; border-top: 1px solid #f1f5f9; overflow-wrap: anywhere; white-space: normal; }
+    .en-tarjetas tbody tr.atrasado td { background: none; border-color: #fed7aa; }
+    .en-tarjetas td[data-titulo]::before { content: attr(data-titulo); position: absolute; left: 0; top: 12px; width: 37%; font-size: 13px; line-height: 1.25; font-weight: 400; color: #6b7280; }
+    .en-tarjetas td[data-titulo]:has(> input)::before { top: 24px; }
+    .en-tarjetas td:not([data-titulo]) { padding-left: 0; }
+    .en-tarjetas tbody td:first-child { padding-left: 0; border-top: 0; font-size: 16px; font-weight: 600; }
+    .en-tarjetas td:first-child::before { display: none; }
+    .en-tarjetas td.sin-dato { display: none; }
+    .en-tarjetas td.numerica { text-align: left; }
+    .en-tarjetas .problema { min-width: 0; }
+    .en-tarjetas .numero { width: 100%; }
+    .en-tarjetas .estado { margin-left: 0; }
+
+    /* Checklist guardado: la referencia y el punto van en el mismo renglón. */
+    .en-tarjetas.puntos tr:not(.parte) { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; }
+    .en-tarjetas.puntos td { grid-column: 1 / -1; }
+    .en-tarjetas.puntos td:first-child { grid-column: 1; }
+    .en-tarjetas.puntos td:nth-child(2) { grid-column: 2; padding-left: 0; border-top: 0; font-weight: 600; }
+    .en-tarjetas.puntos td:nth-child(2)::before { display: none; }
+
+    /* Al tocar cualquier parte de la tarjeta se abre su enlace principal. */
+    .en-tarjetas td:first-child a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .en-tarjetas tbody td:first-child { position: static; }
+    .en-tarjetas td:not(:first-child) :is(a, button, input, select) { position: relative; z-index: 2; }
+}

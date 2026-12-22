@@ -58,6 +58,18 @@ conservar tus alumnos, vales y materiales, usa tu base de datos actual:
    crea los archivos de Excel) y después `python manage.py migrate`.
 4. Si aún no tienes cuenta, ejecuta `python manage.py createsuperuser`.
 
+## Entrar desde el celular
+
+1. Conecta el celular a la misma red que la computadora.
+2. Arranca con `python manage.py runserver 0.0.0.0:8000`.
+3. En el celular abre `http://` seguido de la dirección de la computadora y
+   `:8000`, por ejemplo `http://192.168.1.98:8000`.
+
+La plataforma reconoce sola la dirección de la computadora al arrancar; si la red
+cambia, detén el servidor y arráncalo otra vez. No edites `settings.py`. Si
+necesitas otra dirección, crea `hosts_permitidos.txt` junto a `manage.py` y
+escribe una por renglón. Ese archivo no se sube a GitHub.
+
 ## Roles
 
 Los roles son grupos que se crean solos al ejecutar `migrate`. Para dar acceso
@@ -169,6 +181,8 @@ alumnos y los profesores no las ven.
 En **Panel → Horarios del taller** está la semana de lunes a sábado, con un
 color por nivel y filtros por periodo, nivel, área y profesor.
 
+- **En el celular** se ve un día a la vez y abre en el de hoy. Arriba se cambia de
+  día; el número es cuántas clases hay.
 - **Nueva clase**: elige materia, profesor, grupo, día, horas y áreas. Si la
   clase se da varios días, usa «Guardar y agregar otra» y cambia solo el día.
 - **Empalmes**: si un profesor tiene dos clases a la misma hora, se guardan

@@ -810,3 +810,13 @@
     }
 
 }
+
+/* Con letra de menos de 16 px, el iPhone acerca la pantalla al tocar el campo. */
+@media (max-width: 720px) {
+
+    .campo-practica input,
+    .campo-practica select {
+        font-size: 16px;
+    }
+
+}

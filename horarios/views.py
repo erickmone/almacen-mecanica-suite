@@ -120,6 +120,10 @@ def _cuadricula(clases):
     ultima = max(-(-_minutos(c.hora_fin) // 60) for c in clases)
     alto = (ultima - primera) * 60
 
+    # En el celular se ve un día a la vez y abre en hoy; el domingo, en lunes.
+    hoy = timezone.localdate().weekday()
+    dia_abierto = hoy if hoy in Clase.Dia.values else Clase.Dia.values[0]
+
     dias = []
     for numero, nombre in Clase.Dia.choices:
         bloques = []
@@ -134,7 +138,12 @@ def _cuadricula(clases):
                     f"width:{100 / total:.3f}%"
                 ),
             })
-        dias.append({"nombre": nombre, "bloques": bloques})
+        dias.append({
+            "numero": numero,
+            "nombre": nombre,
+            "bloques": bloques,
+            "abierto": numero == dia_abierto,
+        })
     return {
         "dias": dias,
         "horas": [f"{h:02d}:00" for h in range(primera, ultima)],

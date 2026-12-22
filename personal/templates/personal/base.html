@@ -4,15 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo %}Personal{% endblock %} | Almacén de Mecánica</title>
-    <link rel="stylesheet" href="{% static 'personal/css/personal.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'personal/css/personal.css' %}?v=3">
     {% block estilos %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'personal/css/celular.css' %}?v=1">
 </head>
 <body>
     <header class="barra">
         <a class="marca" href="{% url 'personal:inicio' %}">⚙ Almacén de Mecánica</a>
         {% if user.is_authenticated %}
         <div class="sesion">
-            <span>{{ user.get_full_name|default:user.username }}</span>
+            <span class="quien">{{ user.get_full_name|default:user.username }}</span>
             <form method="post" action="{% url 'personal:salir' %}">
                 {% csrf_token %}
                 <button type="submit" class="enlace">Salir</button>
@@ -29,5 +30,6 @@
         {% endif %}
         {% block contenido %}{% endblock %}
     </main>
+    <script src="{% static 'personal/js/celular.js' %}?v=1"></script>
 </body>
 </html>

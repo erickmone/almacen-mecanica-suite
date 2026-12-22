@@ -28,13 +28,39 @@
 </form>
 
 {% if con_empalme %}
-<p class="aviso">{{ con_empalme }} clase{{ con_empalme|pluralize }} con empalme de profesor. {% if con_empalme == 1 %}Está marcada{% else %}Están marcadas{% endif %} con ⚠ y el detalle viene en la lista de abajo.</p>
+<p class="aviso">{{ con_empalme }} clase{{ con_empalme|pluralize }} con empalme de profesor. {% if con_empalme == 1 %}Está marcada{% else %}Están marcadas{% endif %} con ⚠ y el detalle viene junto a cada clase<span class="por-semana">, en la lista de abajo</span>.</p>
 {% endif %}
 
 {% if cuadricula %}
 <ul class="leyenda">
     {% for n in niveles %}<li><span class="muestra nivel-{{ n.clave|lower }}"></span>{{ n.clave }}: {{ n }}</li>{% endfor %}
 </ul>
+{# En el celular: un día a la vez. En pantallas anchas se ve la semana completa. #}
+<div class="por-dia">
+    <div class="dias" role="radiogroup" aria-label="Día de la semana">
+        {% for d in cuadricula.dias %}
+        <label class="dia-boton"><input type="radio" name="dia_visible" value="{{ d.numero }}" {% if d.abierto %}checked{% endif %}><span aria-hidden="true">{{ d.nombre|slice:":3" }}</span><span class="solo-lector">{{ d.nombre }}</span><small>{{ d.bloques|length }}</small></label>
+        {% endfor %}
+    </div>
+    {% for d in cuadricula.dias %}
+    <section class="clases-dia" data-dia="{{ d.numero }}">
+        <h2 class="subtitulo">{{ d.nombre }}</h2>
+        {% for b in d.bloques %}{% with c=b.clase %}
+        <{% if editable %}a href="{% url 'horarios:editar' c.pk %}"{% else %}div{% endif %} class="clase-tarjeta nivel-{{ c.nivel.clave|lower }}">
+            <span class="hora">{{ c.horario }}</span>
+            <strong>{{ c.materia.nombre }}</strong>
+            <span>{{ c.nivel.clave }}{% if c.grupo %} · {{ c.grupo }}{% endif %} · {{ c.areas_texto }}</span>
+            <span>{{ c.profesor }}</span>
+            {% for choque in c.choques %}<span class="choque">⚠ El profesor también tiene {{ choque }}</span>{% endfor %}
+        </{% if editable %}a{% else %}div{% endif %}>
+        {% endwith %}{% empty %}
+        <p class="vacio">No hay clases este día.</p>
+        {% endfor %}
+    </section>
+    {% endfor %}
+</div>
+
+<div class="por-semana">
 <div class="tabla-envoltura">
 <div class="semana" style="--horas: {{ cuadricula.total_horas }}">
     <div class="columna-horas">
@@ -78,6 +104,7 @@
     {% endfor %}
     </tbody>
 </table>
+</div>
 </div>
 {% elif not sin_ligar %}
 <p class="vacio">{% if hay_filtros %}Ninguna clase coincide con el filtro.{% else %}No hay clases en los periodos vigentes.{% if puede_editar %} Agrega la primera con «Nueva clase», o elige arriba un periodo que aún no empieza.{% endif %}{% endif %}</p>

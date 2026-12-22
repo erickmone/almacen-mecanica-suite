@@ -1,4 +1,5 @@
 from datetime import date, time, timedelta
+from unittest import mock
 
 from django.contrib.auth.models import Group, User
 from django.db.models import ProtectedError
@@ -368,3 +369,21 @@ class AreasTests(Base):
         editar = self.client.get(reverse("horarios:editar", args=[clase.pk])).context["form"]
         self.assertNotIn(self.area(), nueva.fields["areas"].queryset)
         self.assertIn(self.area(), editar.fields["areas"].queryset)
+
+
+class UnDiaALaVezTests(Base):
+    """En el celular el horario abre en el día de hoy."""
+
+    def dia_abierto(self, hoy):
+        self.crear_clase()
+        self.entrar(ENCARGADO)
+        with mock.patch("horarios.views.timezone.localdate", return_value=hoy):
+            respuesta = self.client.get(reverse("horarios:semana"), {"periodo": self.periodo.pk})
+        self.assertContains(respuesta, "checked", count=1)
+        return [d["nombre"] for d in respuesta.context["cuadricula"]["dias"] if d["abierto"]]
+
+    def test_abre_en_hoy(self):
+        self.assertEqual(self.dia_abierto(date(2026, 12, 23)), ["Miércoles"])
+
+    def test_el_domingo_abre_en_lunes(self):
+        self.assertEqual(self.dia_abierto(date(2026, 12, 20)), ["Lunes"])
