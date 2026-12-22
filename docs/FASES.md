@@ -84,6 +84,10 @@ Al terminar una fase, el sistema queda usable.
   las pantallas de Administración de Django. Siguen la entrega 2, fotos en las
   incidencias, y la entrega 3, adeudos de alumnos.
 
+- 2026-12-21 (mejoras, entrega 2): fotos en las incidencias, al crearlas y en cada
+  seguimiento. Se guardan a 1600 px en la carpeta `fotos`, fuera de Git, y se
+  entregan solo a quien tiene acceso a incidencias. No se borran.
+
 ## Preguntas abiertas
 
 - ¿Cada cuántas horas o días toca cada mantenimiento? (faltan los intervalos)

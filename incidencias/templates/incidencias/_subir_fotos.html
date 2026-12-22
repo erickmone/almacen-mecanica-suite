@@ -1,0 +1,10 @@
+<div class="campo subir-fotos" data-maximo="{{ campo.field.maximo }}">
+    <span class="titulo-campo">{{ campo.label }}</span>
+    <div class="botones-foto">
+        <label class="boton chico secundario tomar-foto">Tomar foto<input type="file" name="{{ campo.html_name }}" accept="{{ campo.field.tipos }}" capture="environment"></label>
+        <label class="boton chico secundario">Elegir fotos<input type="file" name="{{ campo.html_name }}" accept="{{ campo.field.tipos }}" multiple></label>
+    </div>
+    <ul class="previas"></ul>
+    <p class="nota-chica" role="status">Hasta {{ campo.field.maximo }} fotos.</p>
+    {% for e in campo.errors %}<p class="error-campo">{{ e }}</p>{% endfor %}
+</div>

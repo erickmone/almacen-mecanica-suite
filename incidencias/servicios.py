@@ -12,7 +12,7 @@ from django.utils import timezone
 from avisos.servicios import avisar_incidencia
 from personal.roles import ROLES_INCIDENCIAS
 
-from .models import Incidencia, Seguimiento
+from .models import FotoIncidencia, Incidencia, Seguimiento
 
 
 class ErrorIncidencia(Exception):
@@ -48,17 +48,37 @@ def _avisar_si_es_alta(incidencia):
         transaction.on_commit(lambda: avisar_incidencia(incidencia), robust=True)
 
 
-def abrir(incidencia, usuario):
-    """Guarda una incidencia nueva y anota quién la abrió."""
+def _guardar_fotos(seguimiento, fotos):
+    """``fotos`` son las que regresa ``fotos.preparar``."""
+    guardadas = []
+    try:
+        for lista in fotos:
+            foto = FotoIncidencia(seguimiento=seguimiento)
+            guardadas.append(foto)
+            foto.imagen.save("foto.jpg", lista.imagen, save=False)
+            foto.miniatura.save("miniatura.jpg", lista.miniatura, save=False)
+            foto.save()
+    except Exception:
+        # La base deshace sus cambios sola; los archivos no.
+        for foto in guardadas:
+            for archivo in (foto.imagen, foto.miniatura):
+                if archivo:
+                    archivo.delete(save=False)
+        raise
+
+
+def abrir(incidencia, usuario, fotos=()):
+    """Guarda una incidencia nueva, con sus fotos, y anota quién la abrió."""
     incidencia.creado_por = usuario
     if incidencia.vale:
         incidencia.alumno = incidencia.vale.alumno
         incidencia.maquina = incidencia.maquina or incidencia.vale.maquina
     with transaction.atomic():
         incidencia.save()
-        Seguimiento.objects.create(
+        apertura = Seguimiento.objects.create(
             incidencia=incidencia, usuario=usuario, cambios="Incidencia abierta",
         )
+        _guardar_fotos(apertura, fotos)
         _avisar_si_es_alta(incidencia)
     return incidencia
 
@@ -94,7 +114,7 @@ def abrir_por_devolucion(detalle, vale, usuario, danadas=0, perdidas=0, nota="")
     return abiertas
 
 
-def dar_seguimiento(incidencia, usuario, estado, prioridad, asignado_a, comentario=""):
+def dar_seguimiento(incidencia, usuario, estado, prioridad, asignado_a, comentario="", fotos=()):
     """Aplica los cambios y deja un renglón en el historial."""
     comentario = comentario.strip()
     with transaction.atomic():
@@ -124,16 +144,17 @@ def dar_seguimiento(incidencia, usuario, estado, prioridad, asignado_a, comentar
             )
             incidencia.asignado_a = asignado_a
 
-        if not cambios and not comentario:
-            raise ErrorIncidencia("Escribe un comentario o cambia algún dato antes de guardar.")
+        if not cambios and not comentario and not fotos:
+            raise ErrorIncidencia("Escribe un comentario, agrega una foto o cambia algún dato antes de guardar.")
 
         incidencia.save()
-        Seguimiento.objects.create(
+        seguimiento = Seguimiento.objects.create(
             incidencia=incidencia,
             usuario=usuario,
             cambios="\n".join(cambios),
             comentario=comentario,
         )
+        _guardar_fotos(seguimiento, fotos)
         if sube_a_alta and incidencia.estado != Estado.CERRADO:
             _avisar_si_es_alta(incidencia)
     return incidencia
