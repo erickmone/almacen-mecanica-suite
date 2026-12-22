@@ -1,0 +1,80 @@
+{% extends "incidencias/base.html" %}
+{% block titulo %}Incidencias{% endblock %}
+{% block navegacion %}{% with seccion_activa="tablero" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="encabezado fila">
+    <h1>Reporte de incidencias</h1>
+    <a class="boton chico enlace-boton" href="{% url 'incidencias:nueva' %}">Nueva incidencia</a>
+</section>
+
+<section class="resumen">
+    <a class="dato" href="{% url 'incidencias:tablero' %}"><strong>{{ total }}</strong><span>Total</span></a>
+    {% for e in por_estado %}
+    <a class="dato" href="?estado={{ e.valor }}"><strong>{{ e.total }}</strong><span>{{ e.titulo }}</span></a>
+    {% endfor %}
+</section>
+
+<div class="dos-columnas">
+    <section class="tarjeta secundaria">
+        <h2>Por prioridad</h2>
+        {% for p in por_prioridad %}
+        <a class="barra-prioridad" href="?prioridad={{ p.valor }}">
+            <span>{{ p.titulo }}</span>
+            <span class="riel"><span class="relleno {{ p.valor|lower }}" style="width: {{ p.porcentaje }}%"></span></span>
+            <span class="cifra">{{ p.total }} ({{ p.porcentaje }}%)</span>
+        </a>
+        {% endfor %}
+    </section>
+    <section class="tarjeta secundaria">
+        <h2>Por responsable</h2>
+        {% if por_responsable %}
+        <table class="tabla">
+            <thead><tr><th>Responsable</th><th>Asignadas</th><th>Cerradas</th></tr></thead>
+            <tbody>
+            {% for r in por_responsable %}
+            <tr><td><a href="?asignado={{ r.pk }}">{{ r.nombre }}</a></td><td>{{ r.asignadas }}</td><td>{{ r.cerradas }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="nota">Aún no hay incidencias asignadas.</p>
+        {% endif %}
+    </section>
+</div>
+
+<form method="get" class="filtros-form tarjeta secundaria">
+    <div><label for="f_q">Buscar</label><input type="search" name="q" id="f_q" value="{{ filtros.q }}" placeholder="Folio, problema o matrícula"></div>
+    <div><label for="f_estado">Estado</label>
+        <select name="estado" id="f_estado"><option value="">Todos</option>{% for v, t in estados %}<option value="{{ v }}" {% if filtros.estado == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div><label for="f_prioridad">Prioridad</label>
+        <select name="prioridad" id="f_prioridad"><option value="">Todas</option>{% for v, t in prioridades %}<option value="{{ v }}" {% if filtros.prioridad == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div><label for="f_asignado">Asignado a</label>
+        <select name="asignado" id="f_asignado"><option value="">Todos</option><option value="nadie" {% if filtros.asignado == "nadie" %}selected{% endif %}>Sin asignar</option>{% for r in por_responsable %}<option value="{{ r.pk }}" {% if filtros.asignado == r.pk|stringformat:"d" %}selected{% endif %}>{{ r.nombre }}</option>{% endfor %}</select></div>
+    <div><button type="submit" class="boton chico">Filtrar</button>{% if hay_filtros %} <a href="{% url 'incidencias:tablero' %}">Quitar filtros</a>{% endif %}</div>
+</form>
+
+{% if pagina.object_list %}
+<div class="tabla-envoltura">
+<table class="tabla">
+    <thead><tr><th>N°</th><th>Incidencia o problema</th><th>Prioridad</th><th>Fecha</th><th>Creado por</th><th>Asignado a</th><th>Resolución</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for i in pagina.object_list %}
+    <tr>
+        <td><a href="{% url 'incidencias:detalle' i.pk %}">{{ i.folio }}</a></td>
+        <td class="problema">{{ i.descripcion|truncatechars:120 }}</td>
+        <td><span class="estado prioridad-{{ i.prioridad|lower }}">{{ i.get_prioridad_display }}</span></td>
+        <td>{{ i.fecha_apertura|date:"d/m/Y" }}</td>
+        <td>{% if i.creado_por %}{{ i.creado_por.get_full_name|default:i.creado_por.username }}{% else %}—{% endif %}</td>
+        <td>{% if i.asignado_a %}{{ i.asignado_a.get_full_name|default:i.asignado_a.username }}{% else %}—{% endif %}</td>
+        <td>{{ i.fecha_resolucion|date:"d/m/Y"|default:"—" }}</td>
+        <td><span class="estado {{ i.estado|lower }}">{{ i.get_estado_display }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "almacen/_paginas.html" %}
+{% else %}
+<p class="vacio">{% if hay_filtros %}Ninguna incidencia coincide con el filtro.{% else %}Todavía no hay incidencias.{% endif %}</p>
+{% endif %}
+{% endblock %}

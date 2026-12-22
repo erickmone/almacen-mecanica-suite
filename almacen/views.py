@@ -131,6 +131,7 @@ def detalle_vale(request, pk):
         "maquinas_sugeridas": sugeridas,
         "maquinas_otras": otras,
         "movimientos": vale.movimientos.select_related("material", "usuario"),
+        "incidencias": vale.incidencias.all(),
     })
 
 
@@ -195,6 +196,9 @@ def recibir(request, pk):
             messages.success(request, f"{vale.folio} cerrado: ya no queda material pendiente.")
         else:
             messages.success(request, f"Devolución registrada. {vale.folio} aún tiene material pendiente.")
+        if vale.incidencias_abiertas:
+            folios = ", ".join(i.folio for i in vale.incidencias_abiertas)
+            messages.warning(request, f"Se abrió incidencia por lo dañado o perdido: {folios}.")
     except ErrorAlmacen as e:
         messages.error(request, str(e))
     return _volver(vale)

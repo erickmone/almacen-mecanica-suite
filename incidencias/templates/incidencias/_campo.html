@@ -1,0 +1,5 @@
+<div class="campo">
+    {{ campo.label_tag }}
+    {{ campo }}
+    {% for e in campo.errors %}<p class="error-campo">{{ e }}</p>{% endfor %}
+</div>

@@ -1,0 +1,53 @@
+{% extends "incidencias/base.html" %}
+{% block titulo %}{{ incidencia.folio }}{% endblock %}
+{% block navegacion %}{% with seccion_activa="tablero" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<p class="nota"><a href="{% url 'incidencias:tablero' %}">← Volver a las incidencias</a></p>
+
+<section class="tarjeta">
+    <h1>{{ incidencia.folio }}</h1>
+    <span class="estado {{ incidencia.estado|lower }}">{{ incidencia.get_estado_display }}</span>
+    <span class="estado prioridad-{{ incidencia.prioridad|lower }}">Prioridad {{ incidencia.get_prioridad_display|lower }}</span>
+    <p class="descripcion">{{ incidencia.descripcion|linebreaksbr }}</p>
+
+    <dl class="datos">
+        <div><dt>Fecha</dt><dd>{{ incidencia.fecha_apertura|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt>Creado por</dt><dd>{{ creado_por }}</dd></div>
+        <div><dt>Asignado a</dt><dd>{{ asignado_a }}</dd></div>
+        <div><dt>Fecha de resolución</dt><dd>{{ incidencia.fecha_resolucion|date:"d/m/Y H:i"|default:"—" }}</dd></div>
+        <div><dt>Origen</dt><dd>{{ incidencia.get_origen_display }}</dd></div>
+        {% if incidencia.maquina %}<div><dt>Máquina</dt><dd>{{ incidencia.maquina }}</dd></div>{% endif %}
+        {% if incidencia.material %}<div><dt>Material</dt><dd>{% if ve_almacen %}<a href="{% url 'almacen:material' incidencia.material_id %}">{{ incidencia.material.nombre }}</a>{% else %}{{ incidencia.material.nombre }}{% endif %}</dd></div>{% endif %}
+        {% if incidencia.vale %}<div><dt>Vale</dt><dd>{% if ve_almacen %}<a href="{% url 'almacen:vale' incidencia.vale_id %}">{{ incidencia.vale.folio }}</a>{% else %}{{ incidencia.vale.folio }}{% endif %}</dd></div>{% endif %}
+        {% if incidencia.alumno %}<div><dt>Alumno</dt><dd>{{ incidencia.alumno.nombre }} {{ incidencia.alumno.apellido_paterno }} {{ incidencia.alumno.apellido_materno }} ({{ incidencia.alumno.matricula }} · {{ incidencia.alumno.grupo }})</dd></div>{% endif %}
+    </dl>
+</section>
+
+<section class="tarjeta">
+    <h2>Dar seguimiento</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="campos">
+            {% include "incidencias/_campo.html" with campo=form.estado %}
+            {% include "incidencias/_campo.html" with campo=form.prioridad %}
+            {% include "incidencias/_campo.html" with campo=form.asignado_a %}
+        </div>
+        {% include "incidencias/_campo.html" with campo=form.comentario %}
+        <p class="nota">Al pasarla a «Cerrado» se guarda sola la fecha de resolución. Si no procede, usa «Bloqueado» y explica por qué.</p>
+        <button type="submit" class="boton">Guardar seguimiento</button>
+    </form>
+</section>
+
+<section class="tarjeta secundaria">
+    <h2>Historial</h2>
+    <ul class="historial">
+        {% for s in seguimientos %}
+        <li>
+            <span class="nota-chica">{{ s.fecha|date:"d/m/Y H:i" }} · {% if s.usuario %}{{ s.usuario.get_full_name|default:s.usuario.username }}{% else %}—{% endif %}</span>
+            {% if s.cambios %}<p class="cambios">{{ s.cambios|linebreaksbr }}</p>{% endif %}
+            {% if s.comentario %}<p>{{ s.comentario|linebreaksbr }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

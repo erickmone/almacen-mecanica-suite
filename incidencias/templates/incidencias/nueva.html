@@ -1,0 +1,22 @@
+{% extends "incidencias/base.html" %}
+{% block titulo %}Nueva incidencia{% endblock %}
+{% block navegacion %}{% with seccion_activa="nueva" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="tarjeta">
+    <h1>Nueva incidencia</h1>
+    <p class="nota">Solo la descripción y la prioridad son obligatorias. La fecha y tu nombre se guardan solos.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% include "incidencias/_campo.html" with campo=form.descripcion %}
+        <div class="campos">
+            {% include "incidencias/_campo.html" with campo=form.prioridad %}
+            {% include "incidencias/_campo.html" with campo=form.asignado_a %}
+            {% include "incidencias/_campo.html" with campo=form.maquina %}
+            {% include "incidencias/_campo.html" with campo=form.material %}
+            {% include "incidencias/_campo.html" with campo=form.folio_vale %}
+        </div>
+        <button type="submit" class="boton">Registrar incidencia</button>
+    </form>
+</section>
+{% endblock %}

@@ -38,6 +38,10 @@ class Destinatario(models.Model):
         "recibe resumen de las 20:00",
         default=True,
     )
+    recibe_incidencias = models.BooleanField(
+        "recibe incidencias de prioridad alta",
+        default=True,
+    )
     notas = models.CharField(max_length=200, blank=True)
     fecha_alta = models.DateTimeField(auto_now_add=True)
 
@@ -62,6 +66,7 @@ class Aviso(models.Model):
     class Tipo(models.TextChoices):
         VALE_NUEVO = "VALE_NUEVO", "Vale nuevo"
         RESUMEN = "RESUMEN", "Resumen de las 20:00"
+        INCIDENCIA = "INCIDENCIA", "Incidencia de prioridad alta"
         PRUEBA = "PRUEBA", "Mensaje de prueba"
 
     class Estado(models.TextChoices):

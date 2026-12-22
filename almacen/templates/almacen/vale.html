@@ -102,7 +102,7 @@
 {# ===================== RECIBIR ===================== #}
 <section class="tarjeta">
     <h2>Recibir devolución</h2>
-    <p class="nota">Puedes recibir por partes. El vale se cierra cuando ya no queda nada pendiente. Lo dañado o perdido no regresa al inventario.</p>
+    <p class="nota">Puedes recibir por partes. El vale se cierra cuando ya no queda nada pendiente. Lo dañado o perdido no regresa al inventario y abre una incidencia.</p>
     <form method="post" action="{% url 'almacen:recibir' vale.pk %}">
         {% csrf_token %}
         <div class="tabla-envoltura">
@@ -165,6 +165,17 @@
 <section class="tarjeta secundaria">
     <h2>Observaciones</h2>
     <p class="observaciones">{{ vale.observaciones|linebreaksbr }}</p>
+</section>
+{% endif %}
+
+{% if incidencias %}
+<section class="tarjeta secundaria">
+    <h2>Incidencias de este vale</h2>
+    <ul class="lista-simple">
+        {% for i in incidencias %}
+        <li><a href="{% url 'incidencias:detalle' i.pk %}">{{ i.folio }}</a> · {{ i.get_estado_display }} · {{ i.descripcion|truncatechars:90 }}</li>
+        {% endfor %}
+    </ul>
 </section>
 {% endif %}
 

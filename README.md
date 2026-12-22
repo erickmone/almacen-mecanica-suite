@@ -19,7 +19,8 @@ documento [Suite del Taller de Mecánica: diseño](https://claude.ai/artifact/UL
 | Panel del personal | `/personal/` | Almacenista, encargado, acceso especial, profesores |
 | Almacén: vales | `/almacen/` | Almacenista y encargado: preparar, entregar y recibir |
 | Almacén: inventario | `/almacen/inventario/` | Almacenista y encargado: existencias y movimientos |
-| Avisos por Telegram | `/admin/avisos/` | Encargado: quién recibe avisos de vales nuevos y el resumen de las 20:00. Guía: [docs/AVISOS_TELEGRAM.md](docs/AVISOS_TELEGRAM.md) |
+| Incidencias | `/incidencias/` | Almacenista, acceso especial y encargado: reportar problemas y darles seguimiento |
+| Avisos por Telegram | `/admin/avisos/` | Encargado: quién recibe avisos de vales nuevos, el resumen de las 20:00 y las incidencias de prioridad alta. Guía: [docs/AVISOS_TELEGRAM.md](docs/AVISOS_TELEGRAM.md) |
 | Administración | `/admin/` | Personal con rol (catálogos, vales, usuarios) |
 
 ## Instalar en una computadora nueva
@@ -61,9 +62,9 @@ Al asignar un grupo, la cuenta queda habilitada para el panel.
 
 | Rol | Puede |
 | --- | --- |
-| Encargado de talleres | Todo: catálogos, usuarios, vales, inventario, máquinas, destinatarios de avisos |
-| Almacenista | Atender vales, llevar el inventario, cambiar el estado de las máquinas, consultar catálogos |
-| Acceso especial | Consultar catálogos (en la fase 4: incidencias) |
+| Encargado de talleres | Todo: catálogos, usuarios, vales, inventario, máquinas, incidencias, destinatarios de avisos |
+| Almacenista | Atender vales, llevar el inventario, reportar y atender incidencias, cambiar el estado de las máquinas, consultar catálogos |
+| Acceso especial | Reportar y atender incidencias, consultar catálogos |
 | Profesor | Consultar periodos y materias |
 
 ## Periodos y materias
@@ -119,6 +120,24 @@ El encargado da de alta las máquinas en **Administración → Máquinas** (tipo
 número y la sección de material con la que se usan, para que se sugieran al
 entregar). Solo las máquinas **operativas** se pueden asignar en un vale; si
 una está en mantenimiento o fuera de servicio, cámbiale el estado ahí mismo.
+
+## Incidencias
+
+En **Panel → Incidencias** está el tablero, con los mismos datos del formato de
+Excel: totales por estado y prioridad, incidencias cerradas por responsable y la
+lista de registros, que se puede filtrar y buscar.
+
+- **Nueva incidencia**: escribe qué pasó y elige la prioridad. Si quieres, la
+  asignas a alguien y la ligas a una máquina, un material o un vale.
+- **Seguimiento**: dentro de cada incidencia se cambia el estado, la prioridad o
+  el responsable y se dejan comentarios. Todo queda en el historial. La fecha de
+  resolución se guarda sola al pasarla a «Cerrado» y se quita al reabrirla.
+- **Automáticas**: al recibir un vale, cada material dañado o perdido abre su
+  incidencia, ligada al vale, al alumno y a la máquina.
+- Las incidencias no se borran. Si una no procede, márcala como «Bloqueado».
+
+Entran el almacenista, el encargado y quien tenga el rol **Acceso especial**. Los
+alumnos y los profesores no las ven.
 
 ## Pruebas
 

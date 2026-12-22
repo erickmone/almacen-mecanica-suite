@@ -13,8 +13,9 @@ class DestinatarioAdmin(admin.ModelAdmin):
         "activo",
         "recibe_vales_nuevos",
         "recibe_resumen",
+        "recibe_incidencias",
     )
-    list_filter = ("activo", "canal", "recibe_vales_nuevos", "recibe_resumen")
+    list_filter = ("activo", "canal", "recibe_vales_nuevos", "recibe_resumen", "recibe_incidencias")
     search_fields = ("nombre", "chat_id", "notas")
     actions = ("enviar_mensaje_de_prueba",)
     fields = (
@@ -24,6 +25,7 @@ class DestinatarioAdmin(admin.ModelAdmin):
         "activo",
         "recibe_vales_nuevos",
         "recibe_resumen",
+        "recibe_incidencias",
         "notas",
     )
 

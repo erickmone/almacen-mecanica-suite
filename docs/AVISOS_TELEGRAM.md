@@ -6,6 +6,8 @@ Con esto, el almacenista recibe en su teléfono:
   profesor, día de entrega y lista de material).
 - **Resumen de las 20:00:** cuántos vales hay para entregar mañana, cuáles
   van atrasados y cuántos tienen material prestado sin devolver.
+- **Incidencia de prioridad alta:** cuando se registra una, o cuando una que ya
+  existía sube a prioridad alta.
 
 Necesitas: Telegram instalado en el teléfono del almacenista y que la
 computadora donde corre el sistema tenga salida a internet.
@@ -71,7 +73,7 @@ con un número negativo (por ejemplo `-1001234567890`); dalo de alta igual.
 1. Entra al panel del personal → **Avisos por Telegram** (o Administración →
    Destinatarios de avisos) → **Agregar**.
 2. Escribe el nombre, pega el número de chat y marca qué recibe: aviso de
-   vale nuevo, resumen de las 20:00 o ambos. Guarda.
+   vale nuevo, resumen de las 20:00, incidencias de prioridad alta. Guarda.
 3. En la lista, marca la casilla de la persona, elige la acción **Enviar
    mensaje de prueba** y pulsa **Ir**. Le debe llegar un "Hola" al teléfono.
 

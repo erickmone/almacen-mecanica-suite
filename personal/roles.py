@@ -12,6 +12,9 @@ PROFESOR = "Profesor"
 
 ROLES = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL, PROFESOR]
 
+# Quiénes ven, crean y dan seguimiento a las incidencias.
+ROLES_INCIDENCIAS = [ENCARGADO, ALMACENISTA, ACCESO_ESPECIAL]
+
 
 def _todos(app, *modelos):
     return [
@@ -38,6 +41,7 @@ PERMISOS_POR_ROL = {
         + ["almacen.view_movimientoinventario"]
         + _todos("avisos", "destinatario")
         + ["avisos.view_aviso"]
+        + _ver("incidencias", "incidencia")
     ),
     ALMACENISTA: (
         _ver("catalogos", *CATALOGOS)
@@ -48,8 +52,9 @@ PERMISOS_POR_ROL = {
         + ["maquinas.view_maquina", "maquinas.change_maquina"]
         + ["almacen.view_movimientoinventario"]
         + ["avisos.view_destinatario", "avisos.view_aviso"]
+        + _ver("incidencias", "incidencia")
     ),
-    ACCESO_ESPECIAL: _ver("catalogos", *CATALOGOS),
+    ACCESO_ESPECIAL: _ver("catalogos", *CATALOGOS) + _ver("incidencias", "incidencia"),
     PROFESOR: _ver("catalogos", "periodo", "materia", "profesor"),
 }
 

@@ -7,8 +7,8 @@ Al terminar una fase, el sistema queda usable.
 | --- | --- | --- |
 | 1. Base | Cuentas del personal con roles, panel del personal, catálogos de niveles, carreras, periodos, materias y profesores; el vale elige materia y profesor del catálogo | Hecha |
 | 2. Almacén e inventario | Pantalla del almacenista para preparar, entregar (asignando la máquina) y recibir; "Mis vales" para el alumno; existencias y movimientos | Hecha |
-| 3. Bot de avisos | Telegram: vale nuevo, resumen de las 20:00, destinatarios administrables; WhatsApp después | Hecha (en revisión) |
-| 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Pendiente |
+| 3. Bot de avisos | Telegram: vale nuevo, resumen de las 20:00, destinatarios administrables; WhatsApp después | Hecha |
+| 4. Incidencias | Alta, seguimiento y tablero al estilo del formato de Excel; incidencia automática por material dañado o perdido | Hecha (en revisión) |
 | 5. Horarios del taller | Clases por periodo y nivel, cierre de periodo, uso del taller por nivel | Pendiente |
 | 6. Máquinas y mantenimiento | Fichas, checklists de tornos, taladros fresadores y fresadoras, relojes por horas de uso, incidencia por punto en MAL | Pendiente |
 | 7. Cortes de administrador | Estadísticas, filtros por periodo, exportación a Excel y PDF | Pendiente |
@@ -34,6 +34,14 @@ Al terminar una fase, el sistema queda usable.
   (`telegram_token.txt` o variable `TELEGRAM_BOT_TOKEN`). Los destinatarios
   los administra el encargado; el almacenista solo los consulta. Guía:
   [AVISOS_TELEGRAM.md](AVISOS_TELEGRAM.md).
+
+- 2026-12-21 (fase 4): entran a las incidencias el almacenista, el acceso
+  especial y el encargado. Lo dañado y lo perdido de cada material abren una
+  incidencia cada uno, con prioridad Media y sin responsable. Las incidencias no
+  se borran: si no proceden, quedan en Bloqueado. Los daños anteriores a esta
+  fase no generan incidencias. Se avisa por Telegram solo de las de prioridad
+  Alta. Pendiente: fotos, exportar a Excel (fase 7) e incidencias desde un
+  checklist (fase 6).
 
 ## Preguntas abiertas
 

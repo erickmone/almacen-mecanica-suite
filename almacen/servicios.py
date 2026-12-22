@@ -8,6 +8,7 @@ una transacción: si algo falla, no se guarda nada a medias.
 from django.db import transaction
 from django.utils import timezone
 
+from incidencias.servicios import abrir_por_devolucion
 from materiales.models import Material
 from vales.models import DetalleVale, Vale
 
@@ -220,7 +221,8 @@ def recibir(vale, usuario, devoluciones, observaciones=""):
 
     ``devoluciones`` es ``{id_detalle: (buenas, dañadas, perdidas)}``.
     Se puede recibir por partes; el vale se cierra cuando ya no queda
-    nada pendiente.
+    nada pendiente. Lo dañado o perdido abre incidencias, que quedan en
+    ``vale.incidencias_abiertas`` para mostrarlas en la pantalla.
     """
     with transaction.atomic():
         vale = _bloquear(vale)
@@ -252,6 +254,7 @@ def recibir(vale, usuario, devoluciones, observaciones=""):
         if recibido == 0:
             raise ErrorAlmacen("Indica cuántas unidades se reciben.")
 
+        abiertas = []
         for detalle, buenas, danadas, perdidas in cambios:
             if buenas:
                 registrar_movimiento(
@@ -267,6 +270,10 @@ def recibir(vale, usuario, devoluciones, observaciones=""):
                     detalle.material, Tipo.DANO_PERDIDA, perdidas, usuario=usuario, vale=vale,
                     nota="Perdido",
                 )
+            abiertas += abrir_por_devolucion(
+                detalle, vale, usuario,
+                danadas=danadas, perdidas=perdidas, nota=observaciones,
+            )
             detalle.cantidad_devuelta += buenas
             detalle.cantidad_danada += danadas
             detalle.cantidad_perdida += perdidas
@@ -287,4 +294,5 @@ def recibir(vale, usuario, devoluciones, observaciones=""):
             vale.estado = Vale.Estado.DEVUELTO
             vale.fecha_cierre = timezone.now()
         vale.save()
+        vale.incidencias_abiertas = abiertas
         return vale

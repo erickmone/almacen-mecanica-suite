@@ -29,6 +29,11 @@ urlpatterns = [
     ),
 
     path(
+        "incidencias/",
+        include("incidencias.urls"),
+    ),
+
+    path(
         "",
         include("portal.urls"),
     ),

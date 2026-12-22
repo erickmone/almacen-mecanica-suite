@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "maquinas",
     "almacen",
     "avisos",
+    "incidencias",
 ]
 
 MIDDLEWARE = [

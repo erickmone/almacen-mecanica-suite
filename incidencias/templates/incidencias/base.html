@@ -1,0 +1,13 @@
+{% extends "personal/base.html" %}
+{% load static %}
+{% block estilos %}
+<link rel="stylesheet" href="{% static 'almacen/css/almacen.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'incidencias/css/incidencias.css' %}?v=1">
+{% endblock %}
+{% block navegacion %}
+<nav class="pestanas-almacen">
+    <a href="{% url 'personal:inicio' %}">Panel</a>
+    <a href="{% url 'incidencias:tablero' %}" {% if seccion_activa == "tablero" %}class="activa"{% endif %}>Incidencias</a>
+    <a href="{% url 'incidencias:nueva' %}" {% if seccion_activa == "nueva" %}class="activa"{% endif %}>Nueva incidencia</a>
+</nav>
+{% endblock %}

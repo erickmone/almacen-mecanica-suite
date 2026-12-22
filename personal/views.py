@@ -12,6 +12,7 @@ from .roles import (
     ENCARGADO,
     PROFESOR,
     ROLES,
+    ROLES_INCIDENCIAS,
     tiene_rol,
 )
 
@@ -88,8 +89,12 @@ def inicio(request):
             "Quién recibe en su teléfono el aviso de vale nuevo y el resumen de las 20:00, y el historial de mensajes.",
             reverse("admin:avisos_destinatario_changelist"),
         ))
-    if tiene_rol(usuario, ALMACENISTA, ACCESO_ESPECIAL, ENCARGADO):
-        modulos.append(_modulo("Incidencias", "Reportes de incidencias y su seguimiento.", fase=4))
+    if tiene_rol(usuario, *ROLES_INCIDENCIAS):
+        modulos.append(_modulo(
+            "Incidencias",
+            "Reporta problemas del taller, asígnalos y dales seguimiento hasta cerrarlos.",
+            reverse("incidencias:tablero"),
+        ))
     if tiene_rol(usuario, ENCARGADO):
         modulos.append(_modulo("Horarios del taller", "Clases que usan el taller por nivel.", fase=5))
         modulos.append(_modulo("Checklists y mantenimiento", "Checklists de máquinas y relojes de mantenimiento por horas de uso.", fase=6))

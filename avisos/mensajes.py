@@ -98,6 +98,29 @@ def texto_resumen(hoy=None):
     return "\n".join(lineas)
 
 
+def texto_incidencia(incidencia):
+    lineas = [
+        f"🔴 Incidencia de prioridad alta {incidencia.folio}",
+        "",
+        incidencia.descripcion,
+        "",
+    ]
+    if incidencia.maquina:
+        lineas.append(f"Máquina: {incidencia.maquina}")
+    if incidencia.material:
+        lineas.append(f"Material: {incidencia.material.nombre}")
+    if incidencia.vale:
+        lineas.append(f"Vale: {incidencia.vale.folio}")
+    creador, asignado = incidencia.creado_por, incidencia.asignado_a
+    if creador:
+        lineas.append(f"Reportó: {creador.get_full_name() or creador.username}")
+    lineas.append(
+        f"Asignada a: {asignado.get_full_name() or asignado.username}"
+        if asignado else "Sin asignar"
+    )
+    return "\n".join(lineas)
+
+
 def texto_prueba(destinatario):
     return (
         f"✅ Hola, {destinatario.nombre}. Este es un mensaje de prueba del "

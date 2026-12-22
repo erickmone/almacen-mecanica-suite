@@ -81,6 +81,19 @@ def avisar_vale_nuevo(vale):
     )
 
 
+def avisar_incidencia(incidencia):
+    """Avisa a los destinatarios activos de una incidencia de prioridad alta."""
+    destinatarios = list(
+        Destinatario.objects.filter(activo=True, recibe_incidencias=True)
+    )
+    if not destinatarios:
+        return
+    texto = mensajes.texto_incidencia(incidencia)
+    _en_segundo_plano(
+        enviar_a_varios, destinatarios, Aviso.Tipo.INCIDENCIA, texto, incidencia.vale
+    )
+
+
 def enviar_resumen(hoy=None):
     """Envía el resumen del día. Regresa la lista de Avisos."""
     destinatarios = list(
