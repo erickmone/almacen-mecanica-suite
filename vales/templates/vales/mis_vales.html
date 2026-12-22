@@ -18,7 +18,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'vales/css/vales.css' %}?v=2"
+        href="{% static 'vales/css/vales.css' %}?v=3"
     >
 
 </head>
@@ -55,6 +55,37 @@
                 {{ adeudo|length }} vale{{ adeudo|length|pluralize }}.
                 Devuélvelo al almacén al terminar tu práctica.
             </div>
+
+            {% endif %}
+
+
+            {% if por_reponer %}
+
+            <section class="por-reponer">
+
+                <h2>
+                    Debes reponer
+                </h2>
+
+                <ul>
+                    {% for a in por_reponer %}
+                    <li>
+                        <strong>{{ a.cantidad }} × {{ a.concepto }}</strong>
+                        <small>
+                            {{ a.get_motivo_display }}
+                            · {{ a.fecha|date:"d/m/Y" }}
+                            {% if a.vale %}· {{ a.vale.folio }}{% endif %}
+                            {% if a.costo is not None %}· ${{ a.costo|floatformat:"2g" }}{% endif %}
+                        </small>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <p>
+                    Acércate al almacén para reponerlo.
+                </p>
+
+            </section>
 
             {% endif %}
 

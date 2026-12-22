@@ -1,0 +1,25 @@
+{% extends "adeudos/base.html" %}
+{% block titulo %}Nuevo adeudo{% endblock %}
+{% block navegacion %}{% with seccion_activa="nuevo" %}{{ block.super }}{% endwith %}{% endblock %}
+{% block contenido %}
+<section class="tarjeta">
+    <h1>Nuevo adeudo</h1>
+    <p class="nota">Para lo que el alumno debe reponer. Lo perdido al recibir un vale ya crea su adeudo solo.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="campos">
+            {% include "incidencias/_campo.html" with campo=form.matricula %}
+            {% include "incidencias/_campo.html" with campo=form.folio_vale %}
+            {% include "incidencias/_campo.html" with campo=form.material %}
+            {% include "incidencias/_campo.html" with campo=form.concepto %}
+            {% include "incidencias/_campo.html" with campo=form.cantidad %}
+            {% include "incidencias/_campo.html" with campo=form.motivo %}
+            {% include "incidencias/_campo.html" with campo=form.fecha %}
+            {% include "incidencias/_campo.html" with campo=form.costo %}
+        </div>
+        {% include "incidencias/_campo.html" with campo=form.nota %}
+        <datalist id="alumnos">{% for a in alumnos %}<option value="{{ a.matricula }}">{{ a.nombre }} {{ a.apellido_paterno }} {{ a.apellido_materno }} · {{ a.grupo }}</option>{% endfor %}</datalist>
+        <button type="submit" class="boton">Registrar adeudo</button>
+    </form>
+</section>
+{% endblock %}

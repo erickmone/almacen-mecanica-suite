@@ -49,6 +49,11 @@ urlpatterns = [
     ),
 
     path(
+        "adeudos/",
+        include("adeudos.urls"),
+    ),
+
+    path(
         "",
         include("portal.urls"),
     ),

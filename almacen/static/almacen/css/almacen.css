@@ -56,6 +56,7 @@ input[type=search], input[type=number], input[type=date], select, .tarjeta input
 .dato.alerta strong { color: #b91c1c; }
 .lista-simple { list-style: none; display: grid; gap: 6px; font-size: 14px; }
 .observaciones { font-size: 14px; color: #374151; }
+.lista-adeudos { margin: 8px 0 0 18px; }
 .vacio { padding: 30px; text-align: center; color: #6b7280; background: white; border-radius: 14px; }
 .paginas { display: flex; gap: 16px; justify-content: center; margin-top: 16px; font-size: 14px; }
 .tabla td:first-child a { white-space: nowrap; }

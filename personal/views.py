@@ -12,6 +12,7 @@ from .roles import (
     ENCARGADO,
     PROFESOR,
     ROLES,
+    ROLES_ADEUDOS,
     ROLES_CORTES,
     ROLES_HORARIO,
     ROLES_INCIDENCIAS,
@@ -56,6 +57,13 @@ def inicio(request):
             "Inventario",
             "Existencias de materiales y kits, entradas, bajas y conteos.",
             reverse("almacen:inventario"),
+        ))
+
+    if tiene_rol(usuario, *ROLES_ADEUDOS):
+        modulos.append(_modulo(
+            "Adeudos de alumnos",
+            "Agrega lo que un alumno debe reponer, márcalo como saldado y consulta el material sin devolver.",
+            reverse("adeudos:lista"),
         ))
 
     if tiene_rol(usuario, *ROLES_MAQUINAS):

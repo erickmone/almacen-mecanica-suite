@@ -35,6 +35,16 @@
     </dl>
 </section>
 
+{% if adeudos_alumno or prestado_antes %}
+<div class="aviso">
+    <strong>{{ vale.alumno.nombre }} tiene adeudos.</strong> Puedes atender el vale de todos modos.
+    <ul class="lista-adeudos">
+        {% for a in adeudos_alumno %}<li><a href="{% url 'adeudos:detalle' a.pk %}">{{ a.folio }}</a>: debe {{ a.cantidad }} × {{ a.concepto }}</li>{% endfor %}
+        {% for d in prestado_antes %}<li><a href="{% url 'almacen:vale' d.vale_id %}">{{ d.vale.folio }}</a>: no ha devuelto {{ d.cantidad_pendiente }} × {{ d.nombre_material }} desde hace {{ d.dias }} día{{ d.dias|pluralize }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+
 {% if vale.puede_entregarse %}
 {# ===================== ENTREGAR ===================== #}
 <section class="tarjeta">
@@ -104,7 +114,7 @@
 {# ===================== RECIBIR ===================== #}
 <section class="tarjeta">
     <h2>Recibir devolución</h2>
-    <p class="nota">Puedes recibir por partes. El vale se cierra cuando ya no queda nada pendiente. Lo dañado o perdido no regresa al inventario y abre una incidencia.</p>
+    <p class="nota">Puedes recibir por partes. El vale se cierra cuando ya no queda nada pendiente. Lo dañado o perdido no regresa al inventario y abre una incidencia. Lo perdido también queda como adeudo del alumno.</p>
     <form method="post" action="{% url 'almacen:recibir' vale.pk %}">
         {% csrf_token %}
         <div class="tabla-envoltura">
@@ -191,6 +201,16 @@
 <section class="tarjeta secundaria">
     <h2>Observaciones</h2>
     <p class="observaciones">{{ vale.observaciones|linebreaksbr }}</p>
+</section>
+{% endif %}
+
+{% if adeudos or danados_sin_adeudo %}
+<section class="tarjeta secundaria">
+    <h2>Adeudos de este vale</h2>
+    <ul class="lista-simple">
+        {% for a in adeudos %}<li><a href="{% url 'adeudos:detalle' a.pk %}">{{ a.folio }}</a> · {{ a.get_estado_display }} · {{ a.cantidad }} × {{ a.concepto }} · {{ a.get_motivo_display|lower }}</li>{% endfor %}
+        {% for d in danados_sin_adeudo %}<li>{{ d.nombre_material }}: {{ d.cantidad_danada }} dañada{{ d.cantidad_danada|pluralize }}, sin adeudo. <a href="{% url 'adeudos:nuevo' %}?vale={{ vale.folio }}&amp;material={{ d.material_id }}&amp;cantidad={{ d.cantidad_danada }}&amp;motivo=DANADO">Agregar adeudo</a></li>{% endfor %}
+    </ul>
 </section>
 {% endif %}
 

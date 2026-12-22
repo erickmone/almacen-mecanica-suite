@@ -19,6 +19,7 @@ documento [Suite del Taller de Mecánica: diseño](https://claude.ai/artifact/UL
 | Panel del personal | `/personal/` | Almacenista, encargado, acceso especial, profesores |
 | Almacén: vales | `/almacen/` | Almacenista y encargado: preparar, entregar y recibir |
 | Almacén: inventario | `/almacen/inventario/` | Almacenista y encargado: existencias y movimientos |
+| Adeudos | `/adeudos/` | Almacenista y encargado: lo que un alumno debe reponer y el material sin devolver |
 | Incidencias | `/incidencias/` | Almacenista, acceso especial y encargado: reportar problemas y darles seguimiento |
 | Horarios del taller | `/horarios/` | Almacenista, acceso especial y encargado; el profesor ve solo sus clases |
 | Máquinas y mantenimiento | `/maquinas/` | Almacenista, acceso especial y encargado: fichas, checklists, horas de uso y relojes |
@@ -79,7 +80,7 @@ Al asignar un grupo, la cuenta queda habilitada para el panel.
 | Rol | Puede |
 | --- | --- |
 | Encargado de talleres | Todo: cortes, catálogos, usuarios, vales, inventario, máquinas, incidencias, destinatarios de avisos |
-| Almacenista | Atender vales, ver los cortes de demanda, consumibles y adeudos, llevar el inventario, reportar y atender incidencias, llenar checklists, corregir horas de uso, registrar mantenimientos, cambiar el estado de las máquinas, marcar clases no impartidas, consultar catálogos |
+| Almacenista | Atender vales, registrar y saldar adeudos, ver los cortes de demanda, consumibles y adeudos, llevar el inventario, reportar y atender incidencias, llenar checklists, corregir horas de uso, registrar mantenimientos, cambiar el estado de las máquinas, marcar clases no impartidas, consultar catálogos |
 | Acceso especial | Reportar y atender incidencias, llenar checklists, consultar máquinas, horarios y catálogos |
 | Profesor | Consultar periodos y materias, y sus propias clases en el horario |
 
@@ -112,6 +113,22 @@ Los que ya pasaron su día de entrega salen marcados como atrasados.
    cuando ya no queda nada pendiente.
 
 Un vale pendiente o preparado también se puede cancelar.
+
+## Adeudos de alumnos
+
+En **Panel → Adeudos de alumnos** está lo que cada alumno debe reponer, con
+buscador por matrícula, nombre o folio. Abajo sale el material prestado que aún
+no regresa: se calcula de los vales y no hay que anotarlo.
+
+- **Automáticos**: lo que se marca como perdido al recibir un vale crea su adeudo.
+  Lo dañado no: si el alumno debe reponerlo, usa «Agregar adeudo» en ese vale.
+- **Nuevo adeudo**: elige al alumno por matrícula y escribe qué debe, cuántos y por
+  qué. El costo es solo un dato; el sistema no lleva pagos.
+- **Saldar**: cuando lo repone. Si entregó una pieza nueva, súmala al inventario con
+  una «Entrada».
+- **Cancelar**: solo el encargado, escribiendo el motivo. Nada se borra.
+- Un alumno con adeudos puede pedir material. El almacenista ve el aviso en la lista
+  de vales y dentro del vale. El alumno los ve en «Mis vales».
 
 ## Inventario
 

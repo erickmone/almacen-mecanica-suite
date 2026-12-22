@@ -37,7 +37,7 @@
         {% for vale in pagina %}
         <tr class="{% if vale.atrasado %}atrasado{% endif %}">
             <td><a href="{% url 'almacen:vale' vale.pk %}"><strong>{{ vale.folio }}</strong></a></td>
-            <td>{{ vale.alumno.nombre }} {{ vale.alumno.apellido_paterno }}<br><span class="nota-chica">{{ vale.alumno.matricula }} · {{ vale.alumno.grupo }}</span></td>
+            <td>{{ vale.alumno.nombre }} {{ vale.alumno.apellido_paterno }}<br><span class="nota-chica">{{ vale.alumno.matricula }} · {{ vale.alumno.grupo }}</span>{% if vale.alumno_debe %}<br><span class="estado atrasado">Con adeudo</span>{% endif %}</td>
             <td>{{ vale.materia|default:"—" }}</td>
             <td>{{ vale.detalles.all|length }} artículo{{ vale.detalles.all|length|pluralize }}</td>
             {% if ver == "prestados" %}

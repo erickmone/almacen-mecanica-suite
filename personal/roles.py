@@ -32,6 +32,9 @@ ROLES_MANTENIMIENTO = [ENCARGADO, ALMACENISTA]
 # almacenista, solo los de su operación (ver ``cortes.reportes``).
 ROLES_CORTES = [ENCARGADO, ALMACENISTA]
 
+# Quiénes agregan y saldan adeudos de alumnos. Solo el encargado los cancela.
+ROLES_ADEUDOS = [ENCARGADO, ALMACENISTA]
+
 
 def _todos(app, *modelos):
     return [

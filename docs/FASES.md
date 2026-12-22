@@ -88,6 +88,12 @@ Al terminar una fase, el sistema queda usable.
   seguimiento. Se guardan a 1600 px en la carpeta `fotos`, fuera de Git, y se
   entregan solo a quien tiene acceso a incidencias. No se borran.
 
+- 2026-12-21 (mejoras, entrega 3): adeudos de alumnos. Se debe material, con un
+  costo opcional como dato. Lo perdido crea el adeudo solo; lo dañado lo decide el
+  almacenista. No bloquean pedir otro vale. Almacenista y encargado los agregan y
+  saldan; solo el encargado los cancela. Lo perdido antes de esta entrega no
+  genera adeudos.
+
 ## Preguntas abiertas
 
 - ¿Cada cuántas horas o días toca cada mantenimiento? (faltan los intervalos)
